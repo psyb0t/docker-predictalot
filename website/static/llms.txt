@@ -1,0 +1,13 @@
+# predictalot
+
+> Self-hosted time-series forecasts and trained tabular models. REST serves both, and MCP serves the foundation forecasts.
+
+- [Installation](https://psyb0t.github.io/docker-predictalot/install/)
+- [REST API](https://psyb0t.github.io/docker-predictalot/rest-api/)
+- [OpenAPI document](https://psyb0t.github.io/docker-predictalot/reference/openapi.json)
+- [Python client](https://psyb0t.github.io/docker-predictalot/python-client/)
+- [Time-series forecasts](https://psyb0t.github.io/docker-predictalot/timeseries/)
+- [Kronos OHLCV forecasts](https://psyb0t.github.io/docker-predictalot/ohlcv/)
+- [Tabular models](https://psyb0t.github.io/docker-predictalot/tabular/)
+- [MCP tools](https://psyb0t.github.io/docker-predictalot/mcp/)
+- [Configuration](https://psyb0t.github.io/docker-predictalot/configuration/)

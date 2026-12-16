@@ -1,3 +1,7 @@
+---
+description: Compare forecast error and request latency measured on benchmark series with the Predictalot time-series backends.
+---
+
 # Accuracy & latency
 
 Numbers from `make bench` against `psyb0t/predictalot-test:cuda` on an RTX 3060. Lower sMAPE = better forecast. Latency is round-trip wall-clock per single-series univariate forecast (after warmup, single-series in the request body).

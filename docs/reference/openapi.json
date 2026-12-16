@@ -1,0 +1,5256 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "predictalot",
+    "description": "Run zero-shot time-series forecasts and train or serve tabular models over REST. Deploy Predictalot and use its base URL for requests.",
+    "version": "1.3.1"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Check server health",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Healthz Healthz Get"
+                }
+              }
+            }
+          }
+        },
+        "description": "Check whether the REST server is accepting requests.",
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X GET \"$PREDICTALOT_URL/healthz\""
+          }
+        ]
+      }
+    },
+    "/v1/models/unload": {
+      "post": {
+        "tags": [
+          "models"
+        ],
+        "summary": "Unload models (Foundation model lifecycle)",
+        "description": "Release idle foundation-model weights and runtime caches.",
+        "operationId": "unload_models_models",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Post Unload Models V1 Models Unload Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/models/unload\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\""
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/univariate/forecast/ensemble": {
+      "post": {
+        "tags": [
+          "univariate"
+        ],
+        "summary": "Ensemble (Univariate forecasts)",
+        "operationId": "ensemble_univariate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnivariateEnsembleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnivariateEnsembleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Combine results from multiple foundation models for univariate forecasts.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/timeseries/univariate/forecast/ensemble\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/univariate/forecast": {
+      "post": {
+        "tags": [
+          "univariate"
+        ],
+        "summary": "Forecast (Univariate forecasts)",
+        "operationId": "forecast_univariate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnivariateRequest"
+              },
+              "example": {
+                "model": "chronos-2",
+                "context": [
+                  [
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19,
+                    20
+                  ]
+                ],
+                "config": {
+                  "horizon": 5
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnivariateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Use one foundation model to generate univariate forecasts.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/timeseries/univariate/forecast\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data '{\n  \"model\": \"chronos-2\",\n  \"context\": [\n    [\n      10,\n      11,\n      12,\n      13,\n      14,\n      15,\n      16,\n      17,\n      18,\n      19,\n      20\n    ]\n  ],\n  \"config\": {\n    \"horizon\": 5\n  }\n}'"
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/univariate/models": {
+      "get": {
+        "tags": [
+          "univariate"
+        ],
+        "summary": "List models (Univariate forecasts)",
+        "operationId": "list_models_univariate",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Models V1 Timeseries Univariate Models Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "List models for univariate forecasts with their current load state.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X GET \"$PREDICTALOT_URL/v1/timeseries/univariate/models\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\""
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/multivariate/forecast/ensemble": {
+      "post": {
+        "tags": [
+          "multivariate"
+        ],
+        "summary": "Ensemble (Multivariate forecasts)",
+        "operationId": "ensemble_multivariate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MultivariateEnsembleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultivariateEnsembleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Combine results from multiple foundation models for multivariate forecasts.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/timeseries/multivariate/forecast/ensemble\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/multivariate/forecast": {
+      "post": {
+        "tags": [
+          "multivariate"
+        ],
+        "summary": "Forecast (Multivariate forecasts)",
+        "operationId": "forecast_multivariate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MultivariateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultivariateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Use one foundation model to generate multivariate forecasts.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/timeseries/multivariate/forecast\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/multivariate/models": {
+      "get": {
+        "tags": [
+          "multivariate"
+        ],
+        "summary": "List models (Multivariate forecasts)",
+        "operationId": "list_models_multivariate",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Models V1 Timeseries Multivariate Models Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "List models for multivariate forecasts with their current load state.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X GET \"$PREDICTALOT_URL/v1/timeseries/multivariate/models\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\""
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/ohlcv/forecast": {
+      "post": {
+        "tags": [
+          "ohlcv"
+        ],
+        "summary": "Forecast (OHLCV forecasts)",
+        "operationId": "forecast_ohlcv",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OHLCVRequest"
+              },
+              "example": {
+                "model": "kronos-base",
+                "context": [
+                  {
+                    "time": "2000-01-03T08:00:00Z",
+                    "open": 100,
+                    "high": 105,
+                    "low": 99,
+                    "close": 104
+                  },
+                  {
+                    "time": "2000-01-03T08:05:00Z",
+                    "open": 104,
+                    "high": 106,
+                    "low": 101,
+                    "close": 103
+                  }
+                ],
+                "futureTimestamps": [
+                  "2000-01-03T08:10:00Z"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OHLCVResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Use Kronos Base to forecast candles at the requested timestamps.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/timeseries/ohlcv/forecast\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data '{\n  \"model\": \"kronos-base\",\n  \"context\": [\n    {\n      \"time\": \"2000-01-03T08:00:00Z\",\n      \"open\": 100,\n      \"high\": 105,\n      \"low\": 99,\n      \"close\": 104\n    },\n    {\n      \"time\": \"2000-01-03T08:05:00Z\",\n      \"open\": 104,\n      \"high\": 106,\n      \"low\": 101,\n      \"close\": 103\n    }\n  ],\n  \"futureTimestamps\": [\n    \"2000-01-03T08:10:00Z\"\n  ]\n}'"
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/ohlcv/models": {
+      "get": {
+        "tags": [
+          "ohlcv"
+        ],
+        "summary": "List models (OHLCV forecasts)",
+        "operationId": "list_models_ohlcv",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Models V1 Timeseries Ohlcv Models Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "List models for ohlcv forecasts with their current load state.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X GET \"$PREDICTALOT_URL/v1/timeseries/ohlcv/models\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\""
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/covariates/past/forecast/ensemble": {
+      "post": {
+        "tags": [
+          "covariates-past"
+        ],
+        "summary": "Ensemble (Forecasts with past covariates)",
+        "operationId": "ensemble_covariates_past",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CovariatesPastEnsembleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnivariateEnsembleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Combine results from multiple foundation models for forecasts with past covariates.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/timeseries/covariates/past/forecast/ensemble\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/covariates/past/forecast": {
+      "post": {
+        "tags": [
+          "covariates-past"
+        ],
+        "summary": "Forecast (Forecasts with past covariates)",
+        "operationId": "forecast_covariates_past",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CovariatesPastRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnivariateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Use one foundation model to generate forecasts with past covariates.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/timeseries/covariates/past/forecast\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/covariates/past/models": {
+      "get": {
+        "tags": [
+          "covariates-past"
+        ],
+        "summary": "List models (Forecasts with past covariates)",
+        "operationId": "list_models_covariates_past",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Models V1 Timeseries Covariates Past Models Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "List models for forecasts with past covariates with their current load state.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X GET \"$PREDICTALOT_URL/v1/timeseries/covariates/past/models\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\""
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/covariates/future/forecast/ensemble": {
+      "post": {
+        "tags": [
+          "covariates-future"
+        ],
+        "summary": "Ensemble (Forecasts with future covariates)",
+        "operationId": "ensemble_covariates_future",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CovariatesFutureEnsembleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnivariateEnsembleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Combine results from multiple foundation models for forecasts with future covariates.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/timeseries/covariates/future/forecast/ensemble\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/covariates/future/forecast": {
+      "post": {
+        "tags": [
+          "covariates-future"
+        ],
+        "summary": "Forecast (Forecasts with future covariates)",
+        "operationId": "forecast_covariates_future",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CovariatesFutureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnivariateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Use one foundation model to generate forecasts with future covariates.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/timeseries/covariates/future/forecast\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/covariates/future/models": {
+      "get": {
+        "tags": [
+          "covariates-future"
+        ],
+        "summary": "List models (Forecasts with future covariates)",
+        "operationId": "list_models_covariates_future",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Models V1 Timeseries Covariates Future Models Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "List models for forecasts with future covariates with their current load state.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X GET \"$PREDICTALOT_URL/v1/timeseries/covariates/future/models\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\""
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/covariates/forecast/ensemble": {
+      "post": {
+        "tags": [
+          "covariates"
+        ],
+        "summary": "Ensemble (Forecasts with past and future covariates)",
+        "operationId": "ensemble_covariates",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CovariatesEnsembleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnivariateEnsembleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Combine results from multiple foundation models for forecasts with past and future covariates.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/timeseries/covariates/forecast/ensemble\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/covariates/forecast": {
+      "post": {
+        "tags": [
+          "covariates"
+        ],
+        "summary": "Forecast (Forecasts with past and future covariates)",
+        "operationId": "forecast_covariates",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CovariatesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnivariateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Use one foundation model to generate forecasts with past and future covariates.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/timeseries/covariates/forecast\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/covariates/models": {
+      "get": {
+        "tags": [
+          "covariates"
+        ],
+        "summary": "List models (Forecasts with past and future covariates)",
+        "operationId": "list_models_covariates",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Models V1 Timeseries Covariates Models Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "List models for forecasts with past and future covariates with their current load state.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X GET \"$PREDICTALOT_URL/v1/timeseries/covariates/models\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\""
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/samples/forecast/ensemble": {
+      "post": {
+        "tags": [
+          "samples"
+        ],
+        "summary": "Ensemble (Sample paths)",
+        "operationId": "ensemble_samples",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SamplesEnsembleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SamplesEnsembleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Combine results from multiple foundation models for sample paths.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/timeseries/samples/forecast/ensemble\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/samples/forecast": {
+      "post": {
+        "tags": [
+          "samples"
+        ],
+        "summary": "Forecast (Sample paths)",
+        "operationId": "forecast_samples",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SamplesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SamplesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Use one foundation model to generate sample paths.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/timeseries/samples/forecast\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/timeseries/samples/models": {
+      "get": {
+        "tags": [
+          "samples"
+        ],
+        "summary": "List models (Sample paths)",
+        "operationId": "list_models_samples",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Models V1 Timeseries Samples Models Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "List models for sample paths with their current load state.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X GET \"$PREDICTALOT_URL/v1/timeseries/samples/models\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\""
+          }
+        ]
+      }
+    },
+    "/v1/tabular/backends": {
+      "get": {
+        "tags": [
+          "tabular"
+        ],
+        "summary": "List backends (Tabular models)",
+        "description": "List the available training backends and supported prediction modes.",
+        "operationId": "list_backends_tabular",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Backends V1 Tabular Backends Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X GET \"$PREDICTALOT_URL/v1/tabular/backends\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\""
+          }
+        ]
+      }
+    },
+    "/v1/tabular/train": {
+      "post": {
+        "tags": [
+          "tabular"
+        ],
+        "summary": "Train (Tabular models)",
+        "operationId": "train_tabular",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Train a supervised model on the supplied history and save it by model ID.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/tabular/train\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/tabular/forecast": {
+      "post": {
+        "tags": [
+          "tabular"
+        ],
+        "summary": "Forecast (Tabular models)",
+        "operationId": "forecast_tabular",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Predict value, direction, or quantiles with a saved model.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/tabular/forecast\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/tabular/forecast/ensemble": {
+      "post": {
+        "tags": [
+          "tabular"
+        ],
+        "summary": "Ensemble (Tabular models)",
+        "description": "Combine predictions from several saved tabular models.",
+        "operationId": "ensemble_tabular",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnsembleForecastRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnsembleForecastResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/tabular/forecast/ensemble\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/tabular/models": {
+      "get": {
+        "tags": [
+          "tabular"
+        ],
+        "summary": "List models (Tabular models)",
+        "operationId": "list_models_tabular",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TabularModelsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "List saved models and their training and prediction metadata.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X GET \"$PREDICTALOT_URL/v1/tabular/models\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\""
+          }
+        ]
+      }
+    },
+    "/v1/tabular/models/{model_id}": {
+      "delete": {
+        "tags": [
+          "tabular"
+        ],
+        "summary": "Delete model (Tabular models)",
+        "operationId": "delete_model_tabular",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Delete Model V1 Tabular Models  Model Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Delete the saved tabular model with the specified model ID.",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X DELETE \"$PREDICTALOT_URL/v1/tabular/models/demo-model\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\""
+          }
+        ]
+      }
+    },
+    "/v1/tabular/train/calibrated": {
+      "post": {
+        "tags": [
+          "tabular-meta"
+        ],
+        "summary": "Train calibrated (Tabular meta-learners)",
+        "operationId": "train_calibrated_tabular_meta",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalibratedTrainRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaTrainResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Fit a direction model and calibrate probabilities on a held-out tail.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/tabular/train/calibrated\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/tabular/forecast/calibrated": {
+      "post": {
+        "tags": [
+          "tabular-meta"
+        ],
+        "summary": "Forecast calibrated (Tabular meta-learners)",
+        "operationId": "forecast_calibrated_tabular_meta",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetaForecastRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaForecastResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Return calibrated direction probabilities from a saved tabular model.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/tabular/forecast/calibrated\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/tabular/train/stacking": {
+      "post": {
+        "tags": [
+          "tabular-meta"
+        ],
+        "summary": "Train stacking (Tabular meta-learners)",
+        "operationId": "train_stacking_tabular_meta",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StackingTrainRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaTrainResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Train base learners and a stacking learner using time-ordered folds.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/tabular/train/stacking\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/tabular/forecast/stacking": {
+      "post": {
+        "tags": [
+          "tabular-meta"
+        ],
+        "summary": "Forecast stacking (Tabular meta-learners)",
+        "operationId": "forecast_stacking_tabular_meta",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetaForecastRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaForecastResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Return the stacked prediction from a saved tabular model.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/tabular/forecast/stacking\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/tabular/train/diversified": {
+      "post": {
+        "tags": [
+          "tabular-meta"
+        ],
+        "summary": "Train diversified (Tabular meta-learners)",
+        "operationId": "train_diversified_tabular_meta",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiversifiedTrainRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaTrainResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Select models using time-ordered validation and residual correlation.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/tabular/train/diversified\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    },
+    "/v1/tabular/forecast/diversified": {
+      "post": {
+        "tags": [
+          "tabular-meta"
+        ],
+        "summary": "Forecast diversified (Tabular meta-learners)",
+        "operationId": "forecast_diversified_tabular_meta",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetaForecastRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaForecastResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Combine predictions from the members of a saved diversified ensemble.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "curl",
+            "source": "curl --fail-with-body -X POST \"$PREDICTALOT_URL/v1/tabular/forecast/diversified\" \\\n  -H \"Authorization: Bearer $PREDICTALOT_AUTH_TOKENS\" \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @request.json"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BaseMemberSpec": {
+        "properties": {
+          "backend": {
+            "type": "string",
+            "title": "Backend",
+            "description": "Tabular backend slug for this member."
+          },
+          "config": {
+            "$ref": "#/components/schemas/TrainConfig",
+            "description": "Per-member train config. Mode/horizon must match the meta request's."
+          }
+        },
+        "type": "object",
+        "required": [
+          "backend",
+          "config"
+        ],
+        "title": "BaseMemberSpec",
+        "description": "One base learner spec inside a meta-train request."
+      },
+      "CalibratedTrainRequest": {
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "title": "Modelid"
+          },
+          "baseBackend": {
+            "type": "string",
+            "title": "Basebackend",
+            "description": "Backend slug for the base learner."
+          },
+          "target": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Target"
+          },
+          "features": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "config": {
+            "$ref": "#/components/schemas/TrainConfig",
+            "description": "Train config for the base learner. mode MUST be 'direction'."
+          },
+          "calibrationMethod": {
+            "type": "string",
+            "enum": [
+              "sigmoid",
+              "isotonic"
+            ],
+            "title": "Calibrationmethod",
+            "description": "Platt sigmoid (parametric) or isotonic (non-parametric).",
+            "default": "sigmoid"
+          },
+          "calibrationFraction": {
+            "type": "number",
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Calibrationfraction",
+            "description": "Fraction of training rows held out (from the TAIL — preserving time order) to fit the calibrator on. Must be > 0 and < 1.",
+            "default": 0.2
+          },
+          "overwrite": {
+            "type": "boolean",
+            "title": "Overwrite",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelId",
+          "baseBackend",
+          "target",
+          "features",
+          "config"
+        ],
+        "title": "CalibratedTrainRequest",
+        "description": "Train a base learner + post-hoc probability calibrator.\n\nDirection-only. The base learner emits prob_up; a calibrator\n(Platt / isotonic) is fit on a held-out tail of the training pool\nso the output probabilities are well-calibrated (i.e. when the\nmodel says 0.7, ~70% of those calls do go up)."
+      },
+      "Candle": {
+        "properties": {
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "open": {
+            "type": "number",
+            "title": "Open"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "close": {
+            "type": "number",
+            "title": "Close"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "time",
+          "open",
+          "high",
+          "low",
+          "close"
+        ],
+        "title": "Candle"
+      },
+      "CovariatesEnsembleRequest": {
+        "properties": {
+          "context": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Context"
+          },
+          "pastCovariates": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Pastcovariates"
+          },
+          "futureCovariates": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Futurecovariates"
+          },
+          "config": {
+            "$ref": "#/components/schemas/ForecastConfig"
+          },
+          "weights": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights"
+          },
+          "memberOverrides": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memberoverrides",
+            "description": "Per-member kwargs overrides. Map slug → partial ForecastConfig (or SamplesForecastConfig) dict. Each key listed there overrides the global ``config`` value for that specific member only. Use to give different members different contextLength, extra knobs, etc. in a single ensemble call."
+          },
+          "unload": {
+            "type": "boolean",
+            "title": "Unload",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "context",
+          "pastCovariates",
+          "futureCovariates",
+          "config"
+        ],
+        "title": "CovariatesEnsembleRequest"
+      },
+      "CovariatesFutureEnsembleRequest": {
+        "properties": {
+          "context": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Context"
+          },
+          "futureCovariates": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Futurecovariates"
+          },
+          "config": {
+            "$ref": "#/components/schemas/ForecastConfig"
+          },
+          "weights": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights"
+          },
+          "memberOverrides": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memberoverrides",
+            "description": "Per-member kwargs overrides. Map slug → partial ForecastConfig (or SamplesForecastConfig) dict. Each key listed there overrides the global ``config`` value for that specific member only. Use to give different members different contextLength, extra knobs, etc. in a single ensemble call."
+          },
+          "unload": {
+            "type": "boolean",
+            "title": "Unload",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "context",
+          "futureCovariates",
+          "config"
+        ],
+        "title": "CovariatesFutureEnsembleRequest"
+      },
+      "CovariatesFutureRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "context": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Context",
+            "description": "Shape: [series][time]."
+          },
+          "futureCovariates": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Futurecovariates",
+            "description": "Per series: covariateName → 1D float list of length=horizon. Every series must have the same covariate names."
+          },
+          "config": {
+            "$ref": "#/components/schemas/ForecastConfig"
+          },
+          "unload": {
+            "type": "boolean",
+            "title": "Unload",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "context",
+          "futureCovariates",
+          "config"
+        ],
+        "title": "CovariatesFutureRequest"
+      },
+      "CovariatesPastEnsembleRequest": {
+        "properties": {
+          "context": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Context"
+          },
+          "pastCovariates": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Pastcovariates"
+          },
+          "config": {
+            "$ref": "#/components/schemas/ForecastConfig"
+          },
+          "weights": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights"
+          },
+          "memberOverrides": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memberoverrides",
+            "description": "Per-member kwargs overrides. Map slug → partial ForecastConfig (or SamplesForecastConfig) dict. Each key listed there overrides the global ``config`` value for that specific member only. Use to give different members different contextLength, extra knobs, etc. in a single ensemble call."
+          },
+          "unload": {
+            "type": "boolean",
+            "title": "Unload",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "context",
+          "pastCovariates",
+          "config"
+        ],
+        "title": "CovariatesPastEnsembleRequest"
+      },
+      "CovariatesPastRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "context": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Context",
+            "description": "Univariate target. Shape: [series][time]."
+          },
+          "pastCovariates": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Pastcovariates",
+            "description": "Per series: covariateName → 1D float list, same length as the matching context series. Every series must have the same covariate names."
+          },
+          "config": {
+            "$ref": "#/components/schemas/ForecastConfig"
+          },
+          "unload": {
+            "type": "boolean",
+            "title": "Unload",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "context",
+          "pastCovariates",
+          "config"
+        ],
+        "title": "CovariatesPastRequest"
+      },
+      "CovariatesRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "context": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Context"
+          },
+          "pastCovariates": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Pastcovariates",
+            "description": "See past-only type. Same-length-as-context per name."
+          },
+          "futureCovariates": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Futurecovariates",
+            "description": "Per series: future values for the covariates known into the future. Every future-covariate name MUST also appear in past_covariates. Length per series = horizon."
+          },
+          "config": {
+            "$ref": "#/components/schemas/ForecastConfig"
+          },
+          "unload": {
+            "type": "boolean",
+            "title": "Unload",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "context",
+          "pastCovariates",
+          "futureCovariates",
+          "config"
+        ],
+        "title": "CovariatesRequest"
+      },
+      "DiversifiedTrainRequest": {
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "title": "Modelid"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/BaseMemberSpec"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Candidates",
+            "description": "Two or more candidate learners. Mode must match across all."
+          },
+          "target": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Target"
+          },
+          "features": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "horizon": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Horizon"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "direction",
+              "value",
+              "quantile"
+            ],
+            "title": "Mode",
+            "description": "Mode every candidate must run in."
+          },
+          "quantileLevels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantilelevels",
+            "description": "Required if mode='quantile'."
+          },
+          "nFolds": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 2.0,
+            "title": "Nfolds",
+            "description": "K-fold splits for OOF correlation estimates.",
+            "default": 3
+          },
+          "maxPairwiseCorr": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Maxpairwisecorr",
+            "description": "Reject a candidate whose max pairwise OOF correlation with any already-selected member is above this. Lower = more diverse ensemble. 0.85 is a reasonable default for finance signals.",
+            "default": 0.85
+          },
+          "minMembers": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Minmembers",
+            "default": 2
+          },
+          "maxMembers": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Maxmembers",
+            "default": 5
+          },
+          "overwrite": {
+            "type": "boolean",
+            "title": "Overwrite",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelId",
+          "candidates",
+          "target",
+          "features",
+          "horizon",
+          "mode"
+        ],
+        "title": "DiversifiedTrainRequest",
+        "description": "Train K candidate learners; SELECT a subset with low pairwise\ncorrelation in their out-of-fold predictions; combine equal-weight.\n\nThree modes supported (direction/value/quantile — must match across\ncandidates). Selection optimizes for ensemble diversity: greedy\nadd-from-best, skipping candidates whose OOF predictions correlate\nabove ``max_pairwise_corr`` with anyone already selected."
+      },
+      "EnsembleForecastRequest": {
+        "properties": {
+          "modelIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Modelids",
+            "description": "Stored model_ids to combine. Must contain at least 1."
+          },
+          "weights": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights",
+            "description": "Per-member weight map. None = uniform. Unknown ids → 400. Weight 0 removes a member from the ensemble; negative → 400."
+          },
+          "features": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Features",
+            "description": "Per series: featureName → time-aligned float list. LAST row is the prediction anchor. Feature names must match what every member was trained on."
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelIds",
+          "features"
+        ],
+        "title": "EnsembleForecastRequest",
+        "description": "Ensemble forecast across a list of previously-trained models.\n\nAll members must share mode, horizon, and feature_names; mismatched\nmembers get rejected with a 400 (no silent coercion). The model_ids\nlist defines membership; the optional weights map sets per-member\nweight. None / missing entries default to 1.0; zeros remove a\nmember from the ensemble."
+      },
+      "EnsembleForecastResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "direction",
+              "value",
+              "quantile"
+            ],
+            "title": "Mode"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "ensembleMembers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ensemblemembers"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights",
+            "description": "Normalized weights (sum to 1.0)."
+          },
+          "individual": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Individual",
+            "description": "member_id → that member's full ForecastResponse."
+          },
+          "probUp": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probup"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "predicted": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "quantiles": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "type": "array"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantiles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "horizon",
+          "ensembleMembers",
+          "weights",
+          "individual"
+        ],
+        "title": "EnsembleForecastResponse"
+      },
+      "ForecastConfig": {
+        "properties": {
+          "horizon": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Horizon",
+            "description": "Steps into the future to forecast."
+          },
+          "quantileLevels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantilelevels",
+            "description": "Quantile cuts to return. Subset of {0.1..0.9} step 0.1."
+          },
+          "contextLength": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contextlength",
+            "description": "Max history points fed to the model."
+          },
+          "extra": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra",
+            "description": "Backend-specific kwargs forwarded to the underlying predict call. Each backend documents the keys it reads; unknown keys are silently ignored. Camel-cased on the wire — backends remap to their library's expected snake naming internally."
+          }
+        },
+        "type": "object",
+        "required": [
+          "horizon"
+        ],
+        "title": "ForecastConfig",
+        "description": "Quantile-forecast config: horizon + which quantile cuts to return.\n\n``extra`` is a per-backend escape hatch: each FM backend\ndocuments the keys it consumes from this dict next to its\n``SLUG``. Unknown keys are silently ignored. Examples:\n  * chronos-2: batchSize, crossLearning, limitPredictionLength\n  * timesfm-2.5: fixQuantileCrossing, normalizeInputs,\n    perCoreBatchSize, useContinuousQuantileHead,\n    inferIsPositive, forceFlipInvariance, windowSize,\n    returnBackcast\n  * moirai-2: moduleKwargs\n  * toto-1: samplesPerBatch, useKvCache, numSamples"
+      },
+      "ForecastRequest": {
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "title": "Modelid"
+          },
+          "features": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Features",
+            "description": "Per series: featureName → time-aligned float list. The LAST row is the prediction anchor; earlier rows are ignored. Feature names must match what the model was trained on."
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelId",
+          "features"
+        ],
+        "title": "ForecastRequest",
+        "description": "Run a stored model on the LATEST feature snapshot.\n\nFor multiple anchors at once, pass features series-by-series; one\nprediction per series."
+      },
+      "ForecastResponse": {
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "title": "Modelid"
+          },
+          "backend": {
+            "type": "string",
+            "title": "Backend"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "direction",
+              "value",
+              "quantile"
+            ],
+            "title": "Mode"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "probUp": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probup",
+            "description": "P(target rises at +h) per series. Populated when mode='direction'."
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence",
+            "description": "|prob_up - 0.5| * 2 ∈ [0, 1] per series. Populated when mode='direction'."
+          },
+          "predicted": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted",
+            "description": "Point prediction of target[t+h] per series. Populated when mode='value'."
+          },
+          "median": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median",
+            "description": "[series][1] median per series. Populated when mode='quantile'."
+          },
+          "quantiles": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "type": "array"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantiles",
+            "description": "quantileLevel → [series][1]. Populated when mode='quantile'."
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelId",
+          "backend",
+          "mode",
+          "horizon"
+        ],
+        "title": "ForecastResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "MetaForecastRequest": {
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "title": "Modelid"
+          },
+          "features": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Features"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelId",
+          "features"
+        ],
+        "title": "MetaForecastRequest",
+        "description": "Used by all 3 meta-forecast endpoints. They load the meta blob\nby model_id and dispatch internally based on the stored ``kind``."
+      },
+      "MetaForecastResponse": {
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "title": "Modelid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "calibrated",
+              "stacking",
+              "diversified"
+            ],
+            "title": "Kind"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "direction",
+              "value",
+              "quantile"
+            ],
+            "title": "Mode"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "members": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Members"
+          },
+          "selectedMembers": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selectedmembers",
+            "description": "Diversified only: which candidates survived selection."
+          },
+          "probUp": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probup"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "predicted": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "quantiles": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "type": "array"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantiles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelId",
+          "kind",
+          "mode",
+          "horizon"
+        ],
+        "title": "MetaForecastResponse"
+      },
+      "MetaTrainResponse": {
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "title": "Modelid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "calibrated",
+              "stacking",
+              "diversified"
+            ],
+            "title": "Kind"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "direction",
+              "value",
+              "quantile"
+            ],
+            "title": "Mode"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "membersUsed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Membersused",
+            "description": "Backend slugs that ended up in the final stored model."
+          },
+          "nTrainingRows": {
+            "type": "integer",
+            "title": "Ntrainingrows"
+          },
+          "nFeatures": {
+            "type": "integer",
+            "title": "Nfeatures"
+          },
+          "featureNames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Featurenames"
+          },
+          "trainSecs": {
+            "type": "number",
+            "title": "Trainsecs"
+          },
+          "candidateCorr": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": {
+                    "type": "number"
+                  },
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidatecorr"
+          },
+          "oofScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oofscore",
+            "description": "Out-of-fold meta-learner score: AUC for direction mode."
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelId",
+          "kind",
+          "mode",
+          "horizon",
+          "membersUsed",
+          "nTrainingRows",
+          "nFeatures",
+          "featureNames",
+          "trainSecs"
+        ],
+        "title": "MetaTrainResponse"
+      },
+      "MultivariateEnsembleRequest": {
+        "properties": {
+          "context": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Context",
+            "description": "Shape: [series][channel][time]."
+          },
+          "config": {
+            "$ref": "#/components/schemas/ForecastConfig"
+          },
+          "weights": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights"
+          },
+          "memberOverrides": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memberoverrides",
+            "description": "Per-member kwargs overrides. Map slug → partial ForecastConfig (or SamplesForecastConfig) dict. Each key listed there overrides the global ``config`` value for that specific member only. Use to give different members different contextLength, extra knobs, etc. in a single ensemble call."
+          },
+          "unload": {
+            "type": "boolean",
+            "title": "Unload",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "context",
+          "config"
+        ],
+        "title": "MultivariateEnsembleRequest"
+      },
+      "MultivariateEnsembleResponse": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "quantileLevels": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Quantilelevels"
+          },
+          "median": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Median"
+          },
+          "quantiles": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Quantiles"
+          },
+          "ensembleMembers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ensemblemembers"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "individual": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MultivariateIndividual"
+            },
+            "type": "object",
+            "title": "Individual"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "horizon",
+          "quantileLevels",
+          "median",
+          "quantiles",
+          "ensembleMembers",
+          "weights",
+          "individual"
+        ],
+        "title": "MultivariateEnsembleResponse"
+      },
+      "MultivariateIndividual": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "quantileLevels": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Quantilelevels"
+          },
+          "median": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Median",
+            "description": "Shape: [series][channel][time]."
+          },
+          "quantiles": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Quantiles",
+            "description": "quantileLevel → [series][channel][time]."
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "horizon",
+          "quantileLevels",
+          "median",
+          "quantiles",
+          "weight"
+        ],
+        "title": "MultivariateIndividual"
+      },
+      "MultivariateRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "context": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Context",
+            "description": "Shape: [series][channel][time]. Every series must have the same channel count; channels may vary in count between series only if the chosen backend supports it (currently none — keep uniform)."
+          },
+          "config": {
+            "$ref": "#/components/schemas/ForecastConfig"
+          },
+          "unload": {
+            "type": "boolean",
+            "title": "Unload",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "context",
+          "config"
+        ],
+        "title": "MultivariateRequest"
+      },
+      "MultivariateResponse": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "quantileLevels": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Quantilelevels"
+          },
+          "median": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Median",
+            "description": "Shape: [series][channel][time]."
+          },
+          "quantiles": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Quantiles",
+            "description": "quantileLevel → [series][channel][time]."
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "horizon",
+          "quantileLevels",
+          "median",
+          "quantiles"
+        ],
+        "title": "MultivariateResponse"
+      },
+      "OHLCVRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "const": "kronos-base",
+            "title": "Model",
+            "default": "kronos-base"
+          },
+          "context": {
+            "items": {
+              "$ref": "#/components/schemas/Candle"
+            },
+            "type": "array",
+            "maxItems": 512,
+            "minItems": 2,
+            "title": "Context"
+          },
+          "futureTimestamps": {
+            "items": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "type": "array",
+            "maxItems": 128,
+            "minItems": 1,
+            "title": "Futuretimestamps"
+          },
+          "numSamples": {
+            "type": "integer",
+            "maximum": 16.0,
+            "minimum": 1.0,
+            "title": "Numsamples",
+            "default": 1
+          },
+          "unload": {
+            "type": "boolean",
+            "title": "Unload",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "context",
+          "futureTimestamps"
+        ],
+        "title": "OHLCVRequest"
+      },
+      "OHLCVResponse": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "forecast": {
+            "items": {
+              "$ref": "#/components/schemas/Candle"
+            },
+            "type": "array",
+            "title": "Forecast"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "horizon",
+          "forecast"
+        ],
+        "title": "OHLCVResponse"
+      },
+      "SamplesEnsembleRequest": {
+        "properties": {
+          "context": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Context"
+          },
+          "config": {
+            "$ref": "#/components/schemas/SamplesForecastConfig"
+          },
+          "weights": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights",
+            "description": "Per-model weight map. For samples, weight controls how many sample paths each model contributes (relative). Weight 0 skips a model."
+          },
+          "memberOverrides": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memberoverrides",
+            "description": "Per-member kwargs overrides. Map slug → partial ForecastConfig (or SamplesForecastConfig) dict. Each key listed there overrides the global ``config`` value for that specific member only. Use to give different members different contextLength, extra knobs, etc. in a single ensemble call."
+          },
+          "unload": {
+            "type": "boolean",
+            "title": "Unload",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "context",
+          "config"
+        ],
+        "title": "SamplesEnsembleRequest"
+      },
+      "SamplesEnsembleResponse": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "numSamples": {
+            "type": "integer",
+            "title": "Numsamples",
+            "description": "Total sample paths across all included members."
+          },
+          "samples": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Samples",
+            "description": "Union of every member's samples, concatenated along the sample axis. Shape: [series][sample][time]. Order matches `ensembleMembers`."
+          },
+          "median": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Median",
+            "description": "Median across the full sample pool."
+          },
+          "ensembleMembers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ensemblemembers"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights",
+            "description": "Normalized weights; for samples, each model's contributed sample count = round(weight * total_request_samples), with at least 1."
+          },
+          "individual": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SamplesIndividual"
+            },
+            "type": "object",
+            "title": "Individual"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "horizon",
+          "numSamples",
+          "samples",
+          "median",
+          "ensembleMembers",
+          "weights",
+          "individual"
+        ],
+        "title": "SamplesEnsembleResponse"
+      },
+      "SamplesForecastConfig": {
+        "properties": {
+          "horizon": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Horizon",
+            "description": "Steps into the future to forecast."
+          },
+          "numSamples": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numsamples",
+            "description": "Independent sample paths to draw. None = backend default."
+          },
+          "contextLength": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contextlength",
+            "description": "Max history points fed to the model."
+          },
+          "extra": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra",
+            "description": "Backend-specific kwargs forwarded to the predict call."
+          }
+        },
+        "type": "object",
+        "required": [
+          "horizon"
+        ],
+        "title": "SamplesForecastConfig",
+        "description": "Samples-forecast config: horizon + sample count (no quantiles).\n\n``extra`` follows the same per-backend convention as\nForecastConfig.extra. Samples backends (toto-1, sundial-base-128m)\ntypically read samplesPerBatch, batchSize, useKvCache from here."
+      },
+      "SamplesIndividual": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "numSamples": {
+            "type": "integer",
+            "title": "Numsamples",
+            "description": "Actual number of sample paths in `samples`."
+          },
+          "samples": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Samples",
+            "description": "Shape: [series][sample][time]."
+          },
+          "median": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Median",
+            "description": "Convenience: median across samples. Shape: [series][time]."
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "horizon",
+          "numSamples",
+          "samples",
+          "median",
+          "weight"
+        ],
+        "title": "SamplesIndividual"
+      },
+      "SamplesRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "context": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Context",
+            "description": "Univariate target. Shape: [series][time]."
+          },
+          "config": {
+            "$ref": "#/components/schemas/SamplesForecastConfig"
+          },
+          "unload": {
+            "type": "boolean",
+            "title": "Unload",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "context",
+          "config"
+        ],
+        "title": "SamplesRequest"
+      },
+      "SamplesResponse": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "numSamples": {
+            "type": "integer",
+            "title": "Numsamples",
+            "description": "Actual number of sample paths in `samples`."
+          },
+          "samples": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Samples",
+            "description": "Shape: [series][sample][time]."
+          },
+          "median": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Median",
+            "description": "Convenience: median across samples. Shape: [series][time]."
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "horizon",
+          "numSamples",
+          "samples",
+          "median"
+        ],
+        "title": "SamplesResponse"
+      },
+      "StackingTrainRequest": {
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "title": "Modelid"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/BaseMemberSpec"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Members",
+            "description": "Two or more base learners. All must use mode='direction'."
+          },
+          "metaBackend": {
+            "type": "string",
+            "title": "Metabackend",
+            "description": "Backend slug for the meta-learner. Direction-mode only.",
+            "default": "logistic"
+          },
+          "target": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Target"
+          },
+          "features": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "horizon": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Horizon",
+            "description": "Horizon shared by every member + the meta-learner."
+          },
+          "nFolds": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 2.0,
+            "title": "Nfolds",
+            "description": "K-fold CV folds for generating out-of-fold member predictions.",
+            "default": 5
+          },
+          "overwrite": {
+            "type": "boolean",
+            "title": "Overwrite",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelId",
+          "members",
+          "target",
+          "features",
+          "horizon"
+        ],
+        "title": "StackingTrainRequest",
+        "description": "Train K base learners + a meta-learner on K-fold OOF predictions.\n\nDirection-mode for v1. The meta-learner sees the OOF\nprob_up of each member as its inputs."
+      },
+      "TabularModelInfo": {
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "title": "Modelid"
+          },
+          "backend": {
+            "type": "string",
+            "title": "Backend"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "direction",
+              "value",
+              "quantile"
+            ],
+            "title": "Mode"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "nFeatures": {
+            "type": "integer",
+            "title": "Nfeatures"
+          },
+          "featureNames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Featurenames"
+          },
+          "nTrainingRows": {
+            "type": "integer",
+            "title": "Ntrainingrows"
+          },
+          "trainedAtUnix": {
+            "type": "number",
+            "title": "Trainedatunix"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelId",
+          "backend",
+          "mode",
+          "horizon",
+          "nFeatures",
+          "featureNames",
+          "nTrainingRows",
+          "trainedAtUnix"
+        ],
+        "title": "TabularModelInfo"
+      },
+      "TabularModelsResponse": {
+        "properties": {
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/TabularModelInfo"
+            },
+            "type": "array",
+            "title": "Models"
+          }
+        },
+        "type": "object",
+        "required": [
+          "models"
+        ],
+        "title": "TabularModelsResponse"
+      },
+      "TrainConfig": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "direction",
+              "value",
+              "quantile"
+            ],
+            "title": "Mode",
+            "description": "What to learn: 'direction' = sign(target[t+h] - target[t]); 'value' = target[t+h] regression; 'quantile' = quantile regression at the requested levels."
+          },
+          "horizon": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Horizon",
+            "description": "Bars ahead the target measures (sign or value at t+h)."
+          },
+          "quantileLevels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantilelevels",
+            "description": "Quantile cuts to train for. Required when mode='quantile'. Same constraints as the FM routes: subset of {0.1..0.9}."
+          },
+          "nEstimators": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nestimators",
+            "description": "Number of trees / boosting rounds (GBT/RF)."
+          },
+          "maxDepth": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxdepth",
+            "description": "Max tree depth (GBT/RF). None = unlimited where allowed."
+          },
+          "learningRate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Learningrate",
+            "description": "Learning rate (GBT)."
+          },
+          "numLeaves": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numleaves",
+            "description": "Leaves per tree (LightGBM)."
+          },
+          "minSamples": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minsamples",
+            "description": "Min training samples to keep an anchor. Skips warmup-zero rows."
+          },
+          "randomState": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Randomstate",
+            "description": "Reproducibility seed; None = stochastic."
+          },
+          "categoricalFeatures": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoricalfeatures",
+            "description": "Feature names to mark categorical. GBTs (lightgbm/xgboost/hist-gbt) use specialized split logic for these; other backends ignore the hint. Treating a categorical as numeric is a silent footgun — name the columns here."
+          },
+          "monotonicConstraints": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monotonicconstraints",
+            "description": "Per-feature monotonicity direction: -1 (decreasing), 0 (none), +1 (increasing) on the prediction. GBTs honor; other backends ignore. Use when you have domain prior knowledge (e.g. {'rsi': -1})."
+          },
+          "classWeight": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "balanced"
+              },
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classweight",
+            "description": "Weighting for imbalanced classifiers. 'balanced' = inverse frequency; dict = explicit per-class weights. Classifiers honor this; regressors ignore."
+          },
+          "sampleWeight": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sampleweight",
+            "description": "Per-row training weight (same length as target series). Pruned alongside the target when warmup rows are dropped. Useful for time-decay or volume-weighted training."
+          },
+          "earlyStoppingRounds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earlystoppingrounds",
+            "description": "GBT early-stopping patience. Requires validation_fraction>0. Ignored by non-iterative models."
+          },
+          "validationFraction": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMaximum": 1.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validationfraction",
+            "description": "Fraction of training pool held out as validation set."
+          },
+          "extra": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra",
+            "description": "Backend-specific hyperparams that don't fit a cross-cutting shape. Each backend documents the keys it reads from here. Examples: svm-rbf reads {'C', 'gamma'}; mlp reads {'hidden_layer_sizes', 'activation'}; knn reads {'n_neighbors', 'weights', 'metric'}."
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "horizon"
+        ],
+        "title": "TrainConfig",
+        "description": "Mode + horizon + hyperparams for one train call."
+      },
+      "TrainRequest": {
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "title": "Modelid",
+            "description": "Caller-chosen identifier. Used for storage + later forecast lookup."
+          },
+          "backend": {
+            "type": "string",
+            "title": "Backend",
+            "description": "Backend slug: 'lightgbm' | 'xgboost' | 'tabpfn' | 'logistic'. GET /v1/tabular/backends for the live list."
+          },
+          "target": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Target",
+            "description": "[series][time] — the scalar series whose direction/value we predict."
+          },
+          "features": {
+            "items": {
+              "additionalProperties": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Features",
+            "description": "Per series: featureName → time-aligned float list. Every series must have the same feature names. Lengths must match the corresponding target series."
+          },
+          "config": {
+            "$ref": "#/components/schemas/TrainConfig"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "title": "Overwrite",
+            "description": "Allow overwriting an existing model_id. Default false — train calls on a known id are rejected unless overwrite=true.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelId",
+          "backend",
+          "target",
+          "features",
+          "config"
+        ],
+        "title": "TrainRequest",
+        "description": "Train + persist one tabular model.\n\nShape note: a single 'series' is one independent training set. Most\ncallers will send series=[1] (one target). The container fits one model\nper series internally — useful when you want a fleet of identical\nconfigs trained on different histories in one request."
+      },
+      "TrainResponse": {
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "title": "Modelid"
+          },
+          "backend": {
+            "type": "string",
+            "title": "Backend"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "direction",
+              "value",
+              "quantile"
+            ],
+            "title": "Mode"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "nTrainingRows": {
+            "type": "integer",
+            "title": "Ntrainingrows",
+            "description": "Rows actually used after warmup + label availability pruning."
+          },
+          "nFeatures": {
+            "type": "integer",
+            "title": "Nfeatures"
+          },
+          "featureNames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Featurenames"
+          },
+          "featureImportance": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Featureimportance",
+            "description": "Backend-reported feature importance (gain-based for GBTs)."
+          },
+          "trainSecs": {
+            "type": "number",
+            "title": "Trainsecs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modelId",
+          "backend",
+          "mode",
+          "horizon",
+          "nTrainingRows",
+          "nFeatures",
+          "featureNames",
+          "trainSecs"
+        ],
+        "title": "TrainResponse"
+      },
+      "UnivariateEnsembleRequest": {
+        "properties": {
+          "context": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Context",
+            "description": "Shape: [series][time]."
+          },
+          "config": {
+            "$ref": "#/components/schemas/ForecastConfig"
+          },
+          "weights": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights",
+            "description": "Per-model weight map for the ensemble. None = uniform. Unknown slugs → 400. Weight 0 skips a model entirely."
+          },
+          "memberOverrides": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memberoverrides",
+            "description": "Per-member kwargs overrides. Map slug → partial ForecastConfig (or SamplesForecastConfig) dict. Each key listed there overrides the global ``config`` value for that specific member only. Use to give different members different contextLength, extra knobs, etc. in a single ensemble call."
+          },
+          "unload": {
+            "type": "boolean",
+            "title": "Unload",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "context",
+          "config"
+        ],
+        "title": "UnivariateEnsembleRequest"
+      },
+      "UnivariateEnsembleResponse": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "quantileLevels": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Quantilelevels"
+          },
+          "median": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Median"
+          },
+          "quantiles": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Quantiles"
+          },
+          "ensembleMembers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ensemblemembers"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "individual": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/UnivariateIndividual"
+            },
+            "type": "object",
+            "title": "Individual"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "horizon",
+          "quantileLevels",
+          "median",
+          "quantiles",
+          "ensembleMembers",
+          "weights",
+          "individual"
+        ],
+        "title": "UnivariateEnsembleResponse"
+      },
+      "UnivariateIndividual": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "quantileLevels": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Quantilelevels"
+          },
+          "median": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Median",
+            "description": "Shape: [series][time]."
+          },
+          "quantiles": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Quantiles",
+            "description": "quantileLevel → [series][time]."
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "horizon",
+          "quantileLevels",
+          "median",
+          "quantiles",
+          "weight"
+        ],
+        "title": "UnivariateIndividual",
+        "description": "Single member's full result inside an ensemble response."
+      },
+      "UnivariateRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "context": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Context",
+            "description": "One inner list of floats per series. Shape: [series][time]."
+          },
+          "config": {
+            "$ref": "#/components/schemas/ForecastConfig"
+          },
+          "unload": {
+            "type": "boolean",
+            "title": "Unload",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "context",
+          "config"
+        ],
+        "title": "UnivariateRequest"
+      },
+      "UnivariateResponse": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "quantileLevels": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Quantilelevels"
+          },
+          "median": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Median",
+            "description": "Shape: [series][time]."
+          },
+          "quantiles": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Quantiles",
+            "description": "quantileLevel → [series][time]."
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "horizon",
+          "quantileLevels",
+          "median",
+          "quantiles"
+        ],
+        "title": "UnivariateResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "RequestError": {
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080",
+      "description": "Local server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "meta",
+      "description": "Health"
+    },
+    {
+      "name": "models",
+      "description": "Foundation model lifecycle"
+    },
+    {
+      "name": "univariate",
+      "description": "Univariate forecasts"
+    },
+    {
+      "name": "multivariate",
+      "description": "Multivariate forecasts"
+    },
+    {
+      "name": "ohlcv",
+      "description": "OHLCV forecasts"
+    },
+    {
+      "name": "covariates-past",
+      "description": "Forecasts with past covariates"
+    },
+    {
+      "name": "covariates-future",
+      "description": "Forecasts with future covariates"
+    },
+    {
+      "name": "covariates",
+      "description": "Forecasts with past and future covariates"
+    },
+    {
+      "name": "samples",
+      "description": "Sample paths"
+    },
+    {
+      "name": "tabular",
+      "description": "Tabular models"
+    },
+    {
+      "name": "tabular-meta",
+      "description": "Tabular meta-learners"
+    }
+  ]
+}

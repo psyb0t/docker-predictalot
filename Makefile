@@ -158,3 +158,51 @@ clean: ## Remove build / cache artifacts (host-side)
 	docker rmi $(CPU_IMAGE) $(CUDA_IMAGE) 2>/dev/null || true
 	rm -rf build dist *.egg-info .pytest_cache .mypy_cache .ruff_cache .venv
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
+
+DOCS_IMAGE := node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
+OPENAPI_IMAGE := openapitools/openapi-generator-cli:v7.27.0@sha256:949efd0d5cf3c093ef169887b2ebe0879ee2e8074b6476264232ce4fd8ef46d0
+OPENAPI_DOCUMENT ?= docs/reference/openapi.json
+OPENAPI_DIRECTORY := $(dir $(OPENAPI_DOCUMENT))
+DOCS_RUN := docker run --rm --cap-drop ALL --security-opt no-new-privileges \
+	-u $(UID):$(GID) -e HOME=/tmp -e COREPACK_HOME=/work/.corepack -v "$(CURDIR)/website:/work" -w /work
+OPENAPI_RUN := docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+	-u $(UID):$(GID) -v "$(CURDIR):/work" $(OPENAPI_IMAGE)
+
+.PHONY: docs-schema docs-openapi python-client docs-build docs-serve
+
+docs-schema: dev-image ## Export the REST contract from FastAPI
+	@mkdir -p "$(OPENAPI_DIRECTORY)"
+	@temp=$$(mktemp "$(OPENAPI_DIRECTORY)/openapi.XXXXXX.json"); \
+		trap 'rm -f -- "$$temp"' EXIT; \
+		$(DEV_RUN) python scripts/export-openapi.py > "$$temp" && \
+		$(OPENAPI_RUN) validate -i "/work/$$temp" && \
+		chmod 0644 "$$temp" && mv "$$temp" "$(OPENAPI_DOCUMENT)"
+
+docs-openapi: dev-image ## Check the exported contract against FastAPI
+	@temp=$$(mktemp); trap 'rm -f -- "$$temp"' EXIT; \
+		$(DEV_RUN) python scripts/export-openapi.py > "$$temp" && \
+		diff -u "$(OPENAPI_DOCUMENT)" "$$temp"
+	$(OPENAPI_RUN) validate -i "/work/$(OPENAPI_DOCUMENT)"
+
+python-client: docs-openapi ## Build a wheel and source distribution from OpenAPI
+	@mkdir -p .testing dist/python-client website/.assets/reference
+	@set -eu; \
+		work=$$(mktemp -d .testing/python-client.XXXXXXXX); \
+		version=$$(jq -er .info.version "$(OPENAPI_DOCUMENT)"); \
+		$(OPENAPI_RUN) generate -g python -i "/work/$(OPENAPI_DOCUMENT)" -o "/work/$$work" \
+			--git-user-id psyb0t --git-repo-id docker-predictalot \
+			--additional-properties="packageName=predictalot_client,packageVersion=$$version,hideGenerationTimestamp=true" \
+			--global-property=apiTests=false,modelTests=false; \
+		cp LICENSE "$$work/LICENSE"; \
+		$(DEV_RUN) uv build --out-dir /work/dist/python-client "$$work"; \
+		cp "dist/python-client/predictalot_client-$$version.tar.gz" website/.assets/reference/predictalot-client.tar.gz
+
+docs-build: python-client ## Build the documentation and REST reference
+	mkdir -p website/.content website/.assets/reference
+	cp docs/*.md website/.content/
+	cp "$(OPENAPI_DOCUMENT)" website/.assets/reference/openapi.json
+	$(DOCS_RUN) $(DOCS_IMAGE) corepack pnpm install --frozen-lockfile
+	$(DOCS_RUN) --network none $(DOCS_IMAGE) corepack pnpm run build
+
+docs-serve: ## Preview the built site at http://127.0.0.1:8000/docker-predictalot/
+	$(DOCS_RUN) -p 127.0.0.1:8000:8000 $(DOCS_IMAGE) corepack pnpm exec docusaurus serve --host 0.0.0.0 --port 8000 --no-open

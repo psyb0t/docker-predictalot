@@ -1,6 +1,10 @@
+---
+description: Connect an MCP client and discover the Predictalot foundation-model tools for quantiles, sample paths, and Kronos market candles.
+---
+
 # MCP — `/mcp`
 
-Streamable-HTTP MCP server. Same auth as HTTP (bearer header or `?apiToken=...` query). Tools are organized by FM forecast type — one named tool per (type, model) cell, plus a per-type ensemble + listing tool. MCP currently surfaces the **FM timeseries side only**; the tabular endpoints are HTTP-only.
+Connect your MCP client to `http://127.0.0.1:8080/mcp` using streamable HTTP. Send the same bearer token you use for REST. Clients that cannot set headers can use the `apiToken` query parameter. Use the named tools below for foundation forecasts. The [tabular API](tabular.md) uses REST.
 
 ## Tool naming
 

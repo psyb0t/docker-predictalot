@@ -1,3 +1,7 @@
+---
+description: Interpret Predictalot application errors and FastAPI validation responses, including model, authentication, and body-size failures.
+---
+
 # Error contract
 
 Two shapes — application errors return a human-readable string; Pydantic validation errors (422) return a structured array (FastAPI default; we don't flatten).

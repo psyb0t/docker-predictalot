@@ -1,3 +1,7 @@
+---
+description: Train, store, and query supervised tabular models using your own features. Compare backends and combine models.
+---
+
 # Tabular ML API — `/v1/tabular/…`
 
 Supervised tabular learning over **your own engineered features**. Train on a labeled history, persist by caller-chosen `modelId`, forecast on the latest snapshot. Three modes:
@@ -34,36 +38,36 @@ Models persist server-side at `/models/tabular/<modelId>/`. Lifetime survives co
 
 ## Train + forecast roundtrip
 
+Run these commands after [starting the server](install.md). They use Python
+to produce a small synthetic dataset, then train a regression model and make
+a prediction. Give the model a new ID if `demo-value` already exists.
+
 ```bash
-# 1. Train + persist
-curl -s http://localhost:8080/v1/tabular/train \
-  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{
-    "modelId": "btc-direction-h3",
-    "backend": "lightgbm",
-    "target":   [[ 50000, 50500, 50200, ...]],
-    "features": [{"rsi": [55, 58, ...], "macdHist": [0.3, 0.4, ...], "ema21Dist": [0.01, 0.02, ...]}],
-    "config":   {
-      "mode": "direction", "horizon": 3,
-      "nEstimators": 400, "learningRate": 0.05, "maxDepth": 6,
-      "monotonicConstraints": {"rsi": -1}
-    }
-  }' | jq
+base=http://127.0.0.1:8080
+python3 - <<'PYTHON' | curl -fsS "$base/v1/tabular/train" \
+  -H "Authorization: Bearer $PREDICTALOT_AUTH_TOKENS" \
+  -H 'Content-Type: application/json' --data-binary @-
+import json
 
-# 2. Forecast on the LATEST bar's features
-curl -s http://localhost:8080/v1/tabular/forecast \
-  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{
-    "modelId": "btc-direction-h3",
-    "features": [{"rsi": [58], "macdHist": [0.4], "ema21Dist": [0.02]}]
-  }' | jq
-# → {"probUp": [0.67], "confidence": [0.34], ...}
+feature = list(range(64))
+print(json.dumps({
+    "modelId": "demo-value",
+    "backend": "logistic",
+    "target": [[2 * n + 3 for n in feature]],
+    "features": [{"signal": feature}],
+    "config": {"mode": "value", "horizon": 1},
+}))
+PYTHON
 
-# 3. List + manage stored models
-curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/v1/tabular/models | jq
-curl -X DELETE -H "Authorization: Bearer $TOKEN" \
-     http://localhost:8080/v1/tabular/models/btc-direction-h3
+curl -fsS "$base/v1/tabular/forecast" \
+  -H "Authorization: Bearer $PREDICTALOT_AUTH_TOKENS" \
+  -H 'Content-Type: application/json' \
+  --data '{"modelId":"demo-value","features":[{"signal":[64]}]}'
 ```
+
+The forecast returns a `predicted` array with one value per input feature
+snapshot. Call `GET /v1/tabular/models` to see saved models or
+`DELETE /v1/tabular/models/demo-value` to remove the example model.
 
 ## Train config — the three tiers
 

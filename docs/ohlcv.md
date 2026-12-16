@@ -1,3 +1,7 @@
+---
+description: Forecast OHLCV candles with Kronos Base using timestamped market data and future candle opening times you supply.
+---
+
 # OHLCV forecasts with Kronos Base
 
 `POST /v1/timeseries/ohlcv/forecast` forecasts candles for one instrument. Each

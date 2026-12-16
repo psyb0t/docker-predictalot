@@ -1,0 +1,22 @@
+name: Documentation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  docs:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: psyb0t/reusable-github-workflows/.github/workflows/pages-workflow.yml@162901c78548da606aab76c47225c291c94e62b8
+    with:
+      site_dir: website/build
+      openapi_file: docs/reference/openapi.json
+      openapi_command: '-'
+      build_command: make docs-build OPENAPI_DOCUMENT="$OPENAPI_FILE"

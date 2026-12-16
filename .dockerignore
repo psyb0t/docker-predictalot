@@ -88,3 +88,7 @@ scripts/
 
 # Integration test fixtures (downloaded HF snapshots cached in-tree)
 tests/integration/.fixtures
+
+# Tool-generated documentation and client builds
+.testing/
+website/

@@ -1,3 +1,7 @@
+---
+description: Configure Predictalot authentication, CPU or CUDA, model storage, request limits, preloading, and idle unload.
+---
+
 # Configuration
 
 All runtime configuration is via `PREDICTALOT_*` env vars. Set them via `docker run -e`, docker-compose `environment:`, k8s ConfigMap, or your orchestrator of choice.

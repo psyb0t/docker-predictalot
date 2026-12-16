@@ -1,3 +1,7 @@
+---
+description: Choose a foundation model for univariate, multivariate, or covariate forecasts, and request quantiles, samples, or ensembles.
+---
+
 # Foundation time-series API — `/v1/timeseries/<type>/…`
 
 Predictalot exposes zero-shot forecasts by input type. General-purpose models

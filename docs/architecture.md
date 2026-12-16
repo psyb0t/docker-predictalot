@@ -1,10 +1,14 @@
+---
+description: See which processes serve forecasts, how Sundial runs with isolated dependencies, and when model weights load into memory.
+---
+
 # Architecture
 
 ## Multi-venv sidecar pattern
 
-Four of the five FM models (`chronos-2`, `timesfm-2.5`, `moirai-2`, `toto-1`) live in the **main Python venv** at `/opt/venv`. They share `torch==2.4.1`, `transformers==4.57.6`, etc. — a single resolved dependency tree.
+Chronos-2, TimesFM 2.5, Moirai-2, Toto-1, and Kronos Base live in the **main Python venv** at `/opt/venv`. They share `torch==2.4.1`, `transformers==4.57.6`, etc. — a single resolved dependency tree.
 
-The fifth — `sundial-base-128m` — runs in its **own venv at `/opt/sundial-venv`** because Sundial's model code uses `transformers==4.40.1` internals (`DynamicCache.seen_tokens`, `get_max_length`, `get_usable_length`, plus a 4D-mask shape change) that were removed in transformers 4.42+. Shimming them from the outside breaks deeper inside transformers itself.
+Sundial (`sundial-base-128m`) runs in its **own venv at `/opt/sundial-venv`** because Sundial's model code uses `transformers==4.40.1` internals (`DynamicCache.seen_tokens`, `get_max_length`, `get_usable_length`, plus a 4D-mask shape change) that were removed in transformers 4.42+. Shimming them from the outside breaks deeper inside transformers itself.
 
 ```
                   /tmp/predictalot/sundial.sock
@@ -22,8 +26,8 @@ The fifth — `sundial-base-128m` — runs in its **own venv at `/opt/sundial-ve
    (public API)                            (internal only)
 ```
 
-- The main service makes HTTP-over-UDS calls (`httpx.AsyncHTTPTransport(uds=...)`) to the sundial worker. From the main service's `models/sundial.py` it looks like any other backend (`get_model` waits for `/healthz`, `predict` POSTs to `/forecast`).
-- The sundial worker is its own tiny FastAPI app (`sundial_worker/server.py`) — loads the model lazily, serves `/forecast`, exposes `/healthz`, and handles the bridge's internal `/unload` request by dropping its own weights and Torch caches.
+- The main service makes HTTP-over-UDS calls (`httpx.AsyncHTTPTransport(uds=...)`) to the sundial worker. From the main service's [`models/sundial.py`](https://github.com/psyb0t/docker-predictalot/blob/main/src/predictalot/models/sundial.py) it looks like any other backend (`get_model` waits for `/healthz`, `predict` POSTs to `/forecast`).
+- The sundial worker is its own tiny FastAPI app ([`sundial_worker/server.py`](https://github.com/psyb0t/docker-predictalot/blob/main/sundial_worker/server.py)) — loads the model lazily, serves `/forecast`, exposes `/healthz`, and handles the bridge's internal `/unload` request by dropping its own weights and Torch caches.
 - The container's entrypoint starts the sundial worker as a background process with an auto-restart loop. If the worker crashes (OOM, ImportError, whatever) the loop relaunches it within ~2 seconds; mid-restart requests get 503 until it's back.
 
 **This pattern is reusable.** Any future model with version conflicts that can't be shimmed drops in the same way: create `/opt/<name>-venv` with its own deps, write `<name>_worker/server.py`, add a thin `models/<name>.py` in the main service that talks to it via httpx-over-UDS, register in the entrypoint's restart loop.
@@ -40,16 +44,16 @@ Trade-offs:
 |---|---|---|---|
 | `/v1/timeseries/{univariate,multivariate,covariates*}` | main uvicorn | `/opt/venv` | torch, chronos-forecasting, timesfm, uni2ts (moirai), toto-ts |
 | `/v1/timeseries/ohlcv` | main uvicorn | `/opt/venv` | torch and the bundled Kronos inference code |
-| `/v1/timeseries/samples` (chronos / toto / moirai paths) | main uvicorn | `/opt/venv` | same |
+| `/v1/timeseries/samples` (Toto path) | main uvicorn | `/opt/venv` | same |
 | `/v1/timeseries/samples` (sundial path) | main uvicorn → sundial worker | bridge venv → `/opt/sundial-venv` | sundial pinned transformers 4.40 |
 | `/v1/tabular/*` | main uvicorn | `/opt/venv` | lightgbm, xgboost, scikit-learn (lazy-imported) |
-| `/mcp` | main uvicorn | `/opt/venv` | fastmcp |
+| `/mcp` | main uvicorn | `/opt/venv` | MCP Python SDK |
 
 ## Tabular backend lazy loading
 
 Tabular backends are **lazy-imported** at first `/v1/tabular/forecast` (or `/train`) call:
 
-- `predictalot.models.__init__` only eagerly imports the 5 FM modules. The 9 tabular backend modules are referenced by string in `_TABULAR_MODULE_NAMES`.
+- `predictalot.models.__init__` only eagerly imports the foundation-model modules. The 9 tabular backend modules are referenced by string in `_TABULAR_MODULE_NAMES`.
 - On `get_tabular_backend(slug)`, `importlib.import_module()` imports the backend on demand and caches it for the process lifetime.
 - This means a dev image that doesn't ship lightgbm / xgboost / sklearn can still `import predictalot.models` for unrelated tests. The production image installs the heavy ML stack and pays no extra cost.
 
