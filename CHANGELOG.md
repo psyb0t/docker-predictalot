@@ -5,6 +5,11 @@ Pre-1.0 minor bumps could include breaking REST changes (called out
 explicitly). From v1.0.0 onward the public API surface is stable and any
 breaking change requires a major bump.
 
+## v1.3.1, 2026-12-16
+
+- Forecast timestamped market candles with Kronos Base over HTTP or MCP. See [the OHLCV API](docs/ohlcv.md).
+- Restore CPU and CUDA image publication after a workflow concurrency conflict blocked the v1.3.0 release. Tag pushes still promote the image built for the same commit on the default branch.
+
 ## v1.3.0, 2026-12-16
 
 - Forecast timestamped market candles with Kronos Base over HTTP or MCP. See [the OHLCV API](docs/ohlcv.md).
