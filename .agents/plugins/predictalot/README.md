@@ -17,12 +17,13 @@ instance and authenticates with your bearer token when the server requires one.
 
 ## Tools
 
-The MCP surface mirrors predictalot's foundation-model timeseries API — one
-named tool per (forecast type, model) cell across 5 zero-shot forecasters
+The MCP surface mirrors predictalot's foundation-model timeseries API. It has
+named tools for the general-purpose forecasters
 (`chronos-2`, `timesfm-2.5`, `moirai-2`, `toto-1`, `sundial-base-128m`), plus
 a per-type weighted ensemble tool and a per-type model-listing tool. Forecast
 types: `univariate`, `multivariate`, `covariates_past`, `covariates_future`,
-`covariates_both`, `samples`. Tabular ML (train/forecast on your own
+`covariates_both`, `samples`. Use `forecast_ohlcv_kronos_base` for timestamped
+market candles. Tabular ML (train/forecast on your own
 engineered features) is HTTP-only and not exposed over MCP. The `unload_models`
 tool releases every resident foundation model when no foundation forecast is active.
 

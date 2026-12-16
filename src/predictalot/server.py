@@ -9,6 +9,7 @@ Endpoints:
   GET  /healthz
   /v1/timeseries/univariate
   /v1/timeseries/multivariate
+  /v1/timeseries/ohlcv
   /v1/timeseries/covariates/past
   /v1/timeseries/covariates/future
   /v1/timeseries/covariates
@@ -37,6 +38,7 @@ from .routers.covariates_past import router as covariates_past_router
 from .routers.meta import router as meta_router
 from .routers.models import router as models_router
 from .routers.multivariate import router as multivariate_router
+from .routers.ohlcv import router as ohlcv_router
 from .routers.samples import router as samples_router
 from .routers.tabular import router as tabular_router
 from .routers.tabular_meta import router as tabular_meta_router
@@ -203,10 +205,10 @@ app = FastAPI(
     title="predictalot",
     description=(
         "Unified forecast API over Chronos-2, TimesFM 2.5, Moirai-2, Toto-1, "
-        "Sundial-base-128m. Forecasts are routed by type — POST to "
+        "Sundial-base-128m, and Kronos Base. Forecasts are routed by type — POST to "
         "/v1/<type>/forecast or /v1/<type>/forecast/ensemble with `model` "
         "selected in the body. Types: univariate, multivariate, "
-        "covariates/past, covariates/future, covariates (past+future), samples."
+        "covariates/past, covariates/future, covariates (past+future), samples, OHLCV."
     ),
     lifespan=_lifespan,
 )
@@ -215,6 +217,7 @@ app.include_router(meta_router)
 app.include_router(models_router)
 app.include_router(univariate_router)
 app.include_router(multivariate_router)
+app.include_router(ohlcv_router)
 app.include_router(covariates_past_router)
 app.include_router(covariates_future_router)
 app.include_router(covariates_router)

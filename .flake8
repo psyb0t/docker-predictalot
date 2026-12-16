@@ -18,4 +18,5 @@ exclude =
     dist,
     *.egg-info,
     .research_files,
+    src/predictalot/_vendor,
     tests/integration/.fixtures

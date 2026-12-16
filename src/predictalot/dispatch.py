@@ -20,6 +20,7 @@ from typing import Any
 
 from . import config, models, types
 from .model_lifecycle import model_lifecycle
+from .ohlcv import OHLCVRequest
 
 log = logging.getLogger("predictalot.dispatch")
 
@@ -169,6 +170,13 @@ async def _run_model_forecast(
     unload_after: bool,
 ) -> dict[str, Any]:
     return await model_lifecycle.invoke(slug, operation, unload_after=unload_after)
+
+
+async def dispatch_ohlcv(request: OHLCVRequest) -> dict[str, Any]:
+    backend = models.get(request.model)
+    return await _run_model_forecast(
+        request.model, lambda: backend.predict_ohlcv(request), request.unload
+    )
 
 
 # ─── extras + per-member override helpers ───────────────────────────────────

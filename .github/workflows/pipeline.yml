@@ -1,64 +1,126 @@
 name: pipeline
 
-on: [push]
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+permissions: {}
 
 jobs:
-  badges:
-    if: github.ref_name == github.event.repository.default_branch || startsWith(github.ref, 'refs/tags/')
+  code:
+    if: github.ref_type != 'tag'
+    permissions:
+      contents: read
+      security-events: write
+    uses: psyb0t/reusable-github-workflows/.github/workflows/code-workflow.yml@162901c78548da606aab76c47225c291c94e62b8
+    with:
+      lint_command: make lint
+      test_command: make test
+
+  docker:
+    needs: [code]
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
     permissions:
       contents: write
-    uses: psyb0t/reusable-github-workflows/.github/workflows/create-badges.yml@master
-
-  call-docker-image-workflow:
-    permissions:
-      contents: write # GitHub Release
-      security-events: write # upload the Grype SARIF to the Security tab
-    uses: psyb0t/reusable-github-workflows/.github/workflows/docker-image-workflow.yml@master
-
+      security-events: write
+    uses: psyb0t/reusable-github-workflows/.github/workflows/docker-image-workflow.yml@162901c78548da606aab76c47225c291c94e62b8
     with:
       repository_name: psyb0t/predictalot
-      target_platforms: "linux/amd64"
-      scan_severity: "high"
-      cache_mode: "max"
-      # Report scan findings to the Security tab but don't fail the run, so the
-      # clawhub publish job below can depend on this workflow succeeding.
+      target_platforms: linux/amd64
+      push_sha_tag: true
+      scan_severity: high
       scan_fail_build: false
+      cache_mode: max
       build_targets: |
         [
           {
             "file": "Dockerfile",
             "tag_suffix": "",
-            "platforms": "linux/amd64",
             "cache_from": "type=registry,ref=psyb0t/predictalot:buildcache-cpu",
             "cache_to": "type=registry,ref=psyb0t/predictalot:buildcache-cpu,mode=max,ignore-error=true"
           },
           {
             "file": "Dockerfile.cuda",
             "tag_suffix": "-cuda",
-            "platforms": "linux/amd64",
             "cache_from": "type=registry,ref=psyb0t/predictalot:buildcache-cuda",
             "cache_to": "type=registry,ref=psyb0t/predictalot:buildcache-cuda,mode=max,ignore-error=true"
           }
         ]
-
     secrets:
       dockerhub_username: ${{ secrets.DOCKERHUB_USERNAME }}
       dockerhub_token: ${{ secrets.DOCKERHUB_TOKEN }}
 
-  # Publish the skills under .agents/skills/ to ClawHub. Tag pushes ONLY, and
-  # only after the Docker image build/push + GitHub release have succeeded.
-  publish-to-clawhub:
-    needs: [call-docker-image-workflow]
-    if: startsWith(github.ref, 'refs/tags/')
-    uses: psyb0t/reusable-github-workflows/.github/workflows/clawhub-publish.yml@master
+  wait:
+    if: github.ref_type == 'tag'
+    permissions:
+      actions: read
+    uses: psyb0t/reusable-github-workflows/.github/workflows/wait-for-default-branch.yml@162901c78548da606aab76c47225c291c94e62b8
 
+  docker-promote:
+    needs: [wait]
+    if: github.ref_type == 'tag'
+    permissions:
+      contents: write
+      security-events: write
+    uses: psyb0t/reusable-github-workflows/.github/workflows/docker-image-workflow.yml@162901c78548da606aab76c47225c291c94e62b8
+    with:
+      repository_name: psyb0t/predictalot
+      target_platforms: linux/amd64
+      promote_on_tag: true
+      create_release: false
+      scan_enabled: false
+      sync_description: false
+      free_disk_space: false
+      build_targets: |
+        [
+          {"file": "Dockerfile", "tag_suffix": ""},
+          {"file": "Dockerfile.cuda", "tag_suffix": "-cuda"}
+        ]
+    secrets:
+      dockerhub_username: ${{ secrets.DOCKERHUB_USERNAME }}
+      dockerhub_token: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  release:
+    needs: [docker-promote]
+    if: github.ref_type == 'tag'
+    permissions:
+      contents: write
+    uses: psyb0t/reusable-github-workflows/.github/workflows/release-workflow.yml@162901c78548da606aab76c47225c291c94e62b8
+
+  badges:
+    needs: [code, release]
+    if: >-
+      always() &&
+      ((github.event_name == 'push' && github.ref_type == 'branch' &&
+        github.ref_name == github.event.repository.default_branch && needs.code.result == 'success') ||
+       (github.ref_type == 'tag' && needs.release.result == 'success'))
+    permissions:
+      contents: write
+    uses: psyb0t/reusable-github-workflows/.github/workflows/create-badges.yml@162901c78548da606aab76c47225c291c94e62b8
+
+  publish-to-clawhub:
+    needs: [release]
+    if: github.ref_type == 'tag'
+    permissions:
+      contents: read
+    uses: psyb0t/reusable-github-workflows/.github/workflows/clawhub-publish.yml@162901c78548da606aab76c47225c291c94e62b8
+    with:
+      skill_names: '["predictalot"]'
+      plugin_names: '["predictalot"]'
     secrets:
       clawhub_token: ${{ secrets.CLAWHUB_TOKEN }}
 
   publish-to-mcp-registry:
-    needs: [call-docker-image-workflow]
-    if: startsWith(github.ref, 'refs/tags/')
+    needs: [release]
+    if: github.ref_type == 'tag'
     permissions:
       id-token: write
       contents: read
-    uses: psyb0t/reusable-github-workflows/.github/workflows/mcp-registry-publish.yml@master
+    uses: psyb0t/reusable-github-workflows/.github/workflows/mcp-registry-publish.yml@162901c78548da606aab76c47225c291c94e62b8

@@ -16,6 +16,7 @@ import logging
 from pathlib import Path
 
 from . import config
+from .ohlcv import KRONOS_BASE
 
 log = logging.getLogger("predictalot.storage")
 
@@ -23,6 +24,13 @@ log = logging.getLogger("predictalot.storage")
 # multiple possible extensions across these models.
 _REQUIRED_FILE = "config.json"
 _WEIGHT_GLOBS = ("*.safetensors", "*.bin", "*.pth", "*.ckpt", "*.msgpack")
+_KRONOS_TOKENIZER = "kronos-tokenizer-base"
+_KRONOS_TOKENIZER_REPO = "NeoQuasar/Kronos-Tokenizer-base"
+_KRONOS_REVISIONS = {
+    KRONOS_BASE: "2b554741eca47781b64468546e77fef3e85130e6",
+    _KRONOS_TOKENIZER: "0e0117387f39004a9016484a186a908917e22426",
+}
+_SAFE_SNAPSHOT_FILES = (_REQUIRED_FILE, "model.safetensors")
 
 
 def snapshot_dir(slug: str) -> Path:
@@ -37,6 +45,8 @@ def snapshot_complete(slug: str) -> bool:
         return False
     if not (d / _REQUIRED_FILE).is_file():
         return False
+    if slug in _KRONOS_REVISIONS:
+        return all((d / name).is_file() for name in _SAFE_SNAPSHOT_FILES)
     for pattern in _WEIGHT_GLOBS:
         if any(d.glob(pattern)):
             return True
@@ -73,10 +83,15 @@ def ensure_snapshot(slug: str, repo_id: str | None = None) -> Path:
         # `local_dir=...` produces a clean directory tree (no symlinks) since
         # huggingface_hub 0.21+. The deprecated `local_dir_use_symlinks=False`
         # is omitted — it was a no-op in 0.21+ and removed in 1.x.
-        snapshot_download(
-            repo_id=repo_id,
-            local_dir=str(d),
-        )
+        if slug in _KRONOS_REVISIONS:
+            snapshot_download(
+                repo_id=repo_id,
+                local_dir=str(d),
+                revision=_KRONOS_REVISIONS[slug],
+                allow_patterns=list(_SAFE_SNAPSHOT_FILES),
+            )
+        else:
+            snapshot_download(repo_id=repo_id, local_dir=str(d))
     except Exception as exc:
         raise RuntimeError(
             f"snapshot_download failed for {slug} ({repo_id}): {exc}"
@@ -90,3 +105,10 @@ def ensure_snapshot(slug: str, repo_id: str | None = None) -> Path:
 
     log.info("downloaded %s", slug)
     return d
+
+
+def ensure_kronos_snapshots() -> tuple[Path, Path]:
+    return (
+        ensure_snapshot(KRONOS_BASE),
+        ensure_snapshot(_KRONOS_TOKENIZER, _KRONOS_TOKENIZER_REPO),
+    )

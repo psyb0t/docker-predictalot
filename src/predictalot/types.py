@@ -14,6 +14,7 @@ Type slug naming is the single source of truth — used by:
 from __future__ import annotations
 
 from . import config
+from .ohlcv import KRONOS_BASE
 
 # Internal type slugs. These are the canonical names; URL prefixes differ.
 TYPE_UNIVARIATE = "univariate"
@@ -22,6 +23,7 @@ TYPE_COVARIATES_PAST = "covariates-past"
 TYPE_COVARIATES_FUTURE = "covariates-future"
 TYPE_COVARIATES_BOTH = "covariates-both"
 TYPE_SAMPLES = "samples"
+TYPE_OHLCV = "ohlcv"
 
 TYPE_SLUGS: tuple[str, ...] = (
     TYPE_UNIVARIATE,
@@ -30,6 +32,7 @@ TYPE_SLUGS: tuple[str, ...] = (
     TYPE_COVARIATES_FUTURE,
     TYPE_COVARIATES_BOTH,
     TYPE_SAMPLES,
+    TYPE_OHLCV,
 )
 
 # Model membership per type — which model slugs support each modality.
@@ -47,6 +50,7 @@ TYPE_MEMBERS: dict[str, tuple[str, ...]] = {
     TYPE_COVARIATES_FUTURE: ("chronos-2",),
     TYPE_COVARIATES_BOTH: ("chronos-2",),
     TYPE_SAMPLES: ("toto-1", "sundial-base-128m"),
+    TYPE_OHLCV: (KRONOS_BASE,),
 }
 
 # Reverse map: model → tuple of type slugs it supports.

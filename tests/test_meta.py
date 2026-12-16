@@ -31,6 +31,7 @@ class TestFoundationModelLifecycle:
                 {"slug": "moirai-2", "wasLoaded": False},
                 {"slug": "toto-1", "wasLoaded": False},
                 {"slug": "sundial-base-128m", "wasLoaded": False},
+                {"slug": "kronos-base", "wasLoaded": False},
             ],
         }
 

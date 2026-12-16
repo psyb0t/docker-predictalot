@@ -5,6 +5,11 @@ Pre-1.0 minor bumps could include breaking REST changes (called out
 explicitly). From v1.0.0 onward the public API surface is stable and any
 breaking change requires a major bump.
 
+## v1.3.0, 2026-12-16
+
+- Forecast timestamped market candles with Kronos Base over HTTP or MCP. See [the OHLCV API](docs/ohlcv.md).
+- Version tags now reuse the CPU and CUDA images built for the same commit on the default branch.
+
 ## v1.2.2, 2026-10-10
 
 Documentation only. The README's agent integrations section names [peen](https://github.com/psyb0t/peen) as an example of an agent that reads `.agents/skills/`.

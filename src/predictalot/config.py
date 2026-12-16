@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 
 from .duration import parse_duration
+from .ohlcv import KRONOS_BASE, MAX_CONTEXT
 from .size import parse_size
 
 # ─── model registry ──────────────────────────────────────────────────────────
@@ -20,6 +21,7 @@ MODEL_SLUGS: tuple[str, ...] = (
     "moirai-2",
     "toto-1",
     "sundial-base-128m",
+    KRONOS_BASE,
 )
 
 # HF repo ids per slug — used by storage.ensure_snapshot() (except sundial,
@@ -30,6 +32,7 @@ MODEL_REPO_IDS: dict[str, str] = {
     "moirai-2": "Salesforce/moirai-2.0-R-small",
     "toto-1": "Datadog/Toto-Open-Base-1.0",
     "sundial-base-128m": "thuml/sundial-base-128m",
+    KRONOS_BASE: "NeoQuasar/Kronos-base",
 }
 
 # Default contextLength per model — used when caller omits it
@@ -39,6 +42,7 @@ DEFAULT_CONTEXT_LENGTH: dict[str, int] = {
     "moirai-2": 4000,
     "toto-1": 4096,  # Toto-1 was pretrained with up to 4096-step context
     "sundial-base-128m": 2880,  # sundial's training context length
+    KRONOS_BASE: MAX_CONTEXT,
 }
 
 # The 9 quantile levels every supported model can produce

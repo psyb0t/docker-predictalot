@@ -37,7 +37,7 @@ from __future__ import annotations
 import importlib
 from typing import Any
 
-from . import chronos2, moirai2, sundial, timesfm25, toto1
+from . import chronos2, kronos, moirai2, sundial, timesfm25, toto1
 
 BACKENDS: dict[str, Any] = {
     "chronos-2": chronos2,
@@ -45,6 +45,7 @@ BACKENDS: dict[str, Any] = {
     "moirai-2": moirai2,
     "toto-1": toto1,
     "sundial-base-128m": sundial,
+    kronos.SLUG: kronos,
 }
 
 

@@ -30,6 +30,7 @@ from . import config, dispatch, types
 from .auth import _token_matches
 from .errors import ModelBusyError, ModelUnloadError
 from .model_lifecycle import model_lifecycle
+from .ohlcv import OHLCVRequest
 
 log = logging.getLogger("predictalot.mcp")
 
@@ -84,9 +85,21 @@ def build_mcp_app() -> Any:
     _register_covariates_future(mcp)
     _register_covariates_both(mcp)
     _register_samples(mcp)
+    _register_ohlcv(mcp)
     _register_model_lifecycle(mcp)
 
     return mcp.streamable_http_app()
+
+
+def _register_ohlcv(mcp: Any) -> None:
+    @mcp.tool(
+        name="forecast_ohlcv_kronos_base",
+        description="Forecast market candles from timestamped OHLCV and future bar times.",
+    )
+    async def forecast_ohlcv(request: OHLCVRequest) -> str:
+        return await _call_json(dispatch.dispatch_ohlcv(request), "ohlcv/kronos-base")
+
+    _make_list_models_tool(mcp, types.TYPE_OHLCV)
 
 
 def _register_model_lifecycle(mcp: Any) -> None:

@@ -3,8 +3,8 @@
   "id": "@psyb0t/predictalot",
   "version": "0.0.0",
   "type": "code-plugin",
-  "summary": "Wire an OpenClaw agent to a self-hosted predictalot forecasting API over MCP — zero-shot time-series forecasting plus tabular ML as tools.",
-  "description": "A thin stdio<->HTTP bridge that connects an MCP client (OpenClaw, Claude, Cursor, Codex, ...) to a running predictalot instance's MCP endpoint (/mcp), exposing its foundation-model forecasting tools: univariate / multivariate / covariate-aware / sample-path quantile forecasts across 5 zero-shot models (chronos-2, timesfm-2.5, moirai-2, toto-1, sundial-base-128m), plus per-type weighted ensembles and model listings. predictalot is self-hosted — you run the server yourself and point this bridge at it. See https://github.com/psyb0t/docker-predictalot.",
+  "summary": "Connect an OpenClaw agent to Predictalot's time-series forecasts over MCP.",
+  "description": "Connect a local MCP client to the /mcp endpoint of a self-hosted Predictalot server. Forecast numeric series with quantiles, covariates, or sample paths, and forecast timestamped market candles with Kronos Base. The bridge also exposes model listings, ensembles, and model unload.",
   "extensions": ["./bin/cli.js"],
   "compat": {
     "pluginApi": ">=2026.3.24-beta.2"

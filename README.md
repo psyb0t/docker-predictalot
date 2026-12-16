@@ -7,7 +7,7 @@
 
 > One HTTP service, two model families, zero ceremony.
 
-- **Foundation time-series** — 5 zero-shot forecasters (chronos-2, timesfm-2.5, moirai-2, toto-1, sundial-base-128m). Hand them a context window, get quantile or sample-path forecasts. No training step. Six modality-specific endpoints under `/v1/timeseries/<type>/`.
+- **Foundation time-series** — Six zero-shot forecasters. Chronos-2, TimesFM 2.5, Moirai-2, Toto-1, and Sundial return quantiles or sample paths. Kronos Base forecasts timestamped OHLCV candles. No training step. See [the time-series API](docs/timeseries.md).
 - **Model lifecycle** — `POST /v1/models/unload` releases all resident foundation-model weights and runtime caches. A forecast body with `"unload": true` schedules its model for teardown after concurrent forecasts using that model finish.
 - **Tabular ML** — 9 supervised learners (lightgbm, xgboost, hist-gbt, random-forest, logistic, mlp, svm-rbf, knn, naive-bayes) + 3 meta-learners (calibrated, stacking, diversified). Train on YOUR engineered features, persist server-side by `modelId`, forecast on the latest snapshot. Under `/v1/tabular/`.
 - **MCP** — streamable-HTTP tools at `/mcp`. One named tool per (FM type, model) cell plus per-type ensemble + listing. Tabular endpoints are HTTP-only for now.
@@ -47,7 +47,7 @@ curl -s -X POST http://localhost:8080/v1/models/unload \
 
 | Doc | What it covers |
 |---|---|
-| [docs/timeseries.md](docs/timeseries.md) | Foundation time-series API. All 5 models (capabilities + per-model quirks + **what each is recommended for**), all 6 forecast types, per-type ensemble with `weights` + `memberOverrides`, `extra` per-call hatch, `/models` listings. |
+| [docs/timeseries.md](docs/timeseries.md) | Forecast types, models, ensembles, and model listings. See [Kronos OHLCV](docs/ohlcv.md) for timestamped market candles. |
 | [docs/tabular.md](docs/tabular.md) | Tabular ML API. All 9 backends (**what each is recommended for**), 3 modes (direction / value / quantile), tier-1/2/3 config knobs, the 3 meta-learners (calibrated / stacking / diversified), storage layout. |
 | [docs/mcp.md](docs/mcp.md) | MCP streamable-HTTP server: tool naming, args, current scope (FM only). |
 | [docs/configuration.md](docs/configuration.md) | Every `PREDICTALOT_*` env var. |
@@ -103,4 +103,4 @@ Then set `PREDICTALOT_URL` (and `PREDICTALOT_AUTH_TOKENS` if the server requires
 ## License
 
 Code: WTFPL (see `LICENSE`). The MCP plugin under `.agents/plugins/predictalot/` is MIT (its own LICENSE).
-Foundation models retain their upstream licenses — chronos-2 / timesfm-2.5 / toto-1 / sundial-base-128m: Apache 2.0; moirai-2: CC-BY-NC-4.0 (non-commercial). Tabular backends use their upstream licenses — lightgbm / xgboost / scikit-learn: permissive. Review each before commercial use.
+Foundation models retain their upstream licenses — chronos-2 / timesfm-2.5 / toto-1 / sundial-base-128m: Apache 2.0; moirai-2: CC-BY-NC-4.0 (non-commercial); Kronos code, Base weights and tokenizer: MIT. Tabular backends use their upstream licenses — lightgbm / xgboost / scikit-learn: permissive. Review each before commercial use.

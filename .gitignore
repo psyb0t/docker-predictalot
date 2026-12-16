@@ -14,8 +14,8 @@ credentials.json
 *.pfx
 
 # Dev-level markdown — never commit
-AGENTS.md
-CLAUDE.md
+CLAUDE.local.md
+CODEX.local.md
 implplan.md
 ANUSTIMES.md
 .brutal-review.md
@@ -90,3 +90,19 @@ tests/integration/.fixtures/
 
 # Review receipt for the local release script.
 git-update.sh.debot
+
+# Agent scratch and machine-local configuration
+*.local.json
+.agent_notes/
+.agent_knowledge/
+PLAN.md
+TODO.md
+WIP.md
+coverage.txt
+coverage.out
+profile.out
+.cover/
+.idea/
+.nvmrc
+node_modules/
+target/

@@ -10,7 +10,7 @@ All runtime configuration is via `PREDICTALOT_*` env vars. Set them via `docker 
 | `PREDICTALOT_ALLOW_NO_AUTH` | `0` | Required to start with empty token list. |
 | `PREDICTALOT_DEVICE` | `auto` | `auto` / `cpu` / `cuda` / `cuda:N`. |
 | `PREDICTALOT_MODEL_DIR` | `/models` | Where snapshot directories land. **Bind-mount this** to persist across restarts (also where tabular models live: `/models/tabular/<id>/`). |
-| `PREDICTALOT_PREFETCH` | (empty) | Comma-separated slugs or `all` — prefetched at container start before uvicorn boots. |
+| `PREDICTALOT_PREFETCH` | (empty) | Comma-separated slugs or `all` — prefetched at container start before uvicorn boots. Selecting `kronos-base` downloads its checkpoint and tokenizer. |
 | `PREDICTALOT_PRELOAD` | (empty) | Comma-separated slugs to load into memory at boot. |
 | `PREDICTALOT_MODEL_IDLE_TIMEOUT` | `30m` | Idle time before a loaded model is unloaded. Go-style: `30m`, `1h`, `1d2h3m`. `0` disables. |
 | `PREDICTALOT_MODEL_IDLE_TIMEOUT_<SLUG>` | inherits global | Per-model override. Slug normalized: uppercase + `-`/`.` → `_` (e.g. `_MOIRAI_2`). |

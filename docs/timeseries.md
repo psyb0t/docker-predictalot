@@ -1,8 +1,10 @@
 # Foundation time-series API — `/v1/timeseries/<type>/…`
 
-Five PyTorch foundation forecasters trained for zero-shot use. Six forecast types selected by URL. Same wire shape across all five backends per type.
+Predictalot exposes zero-shot forecasts by input type. General-purpose models
+share a request and response shape per type. Kronos Base forecasts timestamped
+market candles through the [OHLCV API](ohlcv.md).
 
-## The five models
+## Models
 
 | Slug | What it is | Size | License | Recommended for |
 |---|---|---|---|---|
@@ -11,6 +13,7 @@ Five PyTorch foundation forecasters trained for zero-shot use. Six forecast type
 | `moirai-2` | Salesforce's masked encoder. Native multivariate + past-covariate support. Fixed 9-quantile native output. | ~50 MB | CC-BY-NC-4.0 | **Clean cyclic / seasonal series** (textbook AirPassengers-shape). When you have multiple correlated channels. Note the non-commercial license. |
 | `toto-1` | Datadog's decoder transformer trained on ~2T observability metric points. Probabilistic via Student-T mixture sampling. Native multivariate; exposes raw sample paths. | ~580 MB | Apache 2.0 | **Noisy / observability-style / financial / trendy series.** Wins on BTC and CO2 in our benchmarks. When you need raw sample paths for joint risk metrics. |
 | `sundial-base-128m` | Tsinghua's generative decoder-only with TimeFlow loss (flow-matching). ICML 2025 Oral, GIFT-Eval #1 MASE (May 2025). Exposes raw sample paths. Runs in a **sidecar venv** because it pins `transformers==4.40` (see [architecture.md](architecture.md)). | ~490 MB | Apache 2.0 | **Financial drift series, gold-style trends.** Strong on daily-temperature / drifting price data. When you need generative sample paths. |
+| `kronos-base` | Joint point forecasts for timestamped market candles. | ~425 MB with tokenizer | MIT | **OHLCV candles** with caller-provided future trading timestamps. |
 
 ## Capability matrix
 
@@ -22,6 +25,7 @@ Five PyTorch foundation forecasters trained for zero-shot use. Six forecast type
 | covariates (future only) | `/v1/timeseries/covariates/future` | chronos-2 | univariate target + `futureCovariates: list[dict[name, float[horizon]]]` | quantiles per series |
 | covariates (past + future) | `/v1/timeseries/covariates` | chronos-2 | univariate target + both | quantiles per series |
 | samples | `/v1/timeseries/samples` | toto-1, sundial-base-128m | univariate target + `numSamples` | `samples: float[series][sample][time]` (raw paths) |
+| [OHLCV](ohlcv.md) | `/v1/timeseries/ohlcv` | kronos-base | Named candles and future timestamps | Point forecast for each future candle |
 
 Every base URL exposes the same three sub-paths: `<base>/forecast`, `<base>/forecast/ensemble`, `<base>/models`.
 

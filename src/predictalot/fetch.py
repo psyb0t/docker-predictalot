@@ -12,6 +12,7 @@ import sys
 
 from . import config, storage
 from .logging import configure as configure_logging
+from .ohlcv import KRONOS_BASE
 
 log = logging.getLogger("predictalot.fetch")
 
@@ -25,7 +26,10 @@ def fetch(slugs: list[str]) -> int:
             failed.append(slug)
             continue
         try:
-            path = storage.ensure_snapshot(slug)
+            if slug == KRONOS_BASE:
+                path, _ = storage.ensure_kronos_snapshots()
+            else:
+                path = storage.ensure_snapshot(slug)
             log.info("fetched %s → %s", slug, path)
         except Exception as exc:  # noqa: BLE001
             log.error("fetch %s failed: %s", slug, exc)
