@@ -18,6 +18,10 @@ gaps in the trading schedule.
   ],
   "futureTimestamps": ["2025-01-06T08:00:00Z"],
   "numSamples": 4,
+  "config": {
+    "contextLength": 128,
+    "extra": {"temperature": 0.8, "topK": 12, "topP": 0.9}
+  },
   "unload": false
 }
 ```
@@ -34,6 +38,41 @@ The response contains `model`, `horizon`, and `forecast`. The output
 timestamps are UTC and the forecast includes only the input channels you
 provided. `numSamples` defaults to 1 and accepts up to 16. The response
 contains the mean of the generated paths when you request more than one.
+
+## Forecast settings
+
+`context`, `futureTimestamps`, `numSamples`, `unload`, and `config.contextLength`
+are shared request fields. Put Kronos-specific settings in `config.extra`, as with
+the other forecast APIs. Omit `config` to use the original defaults. Unknown
+settings inside `config.extra` return HTTP 422.
+
+| Field | Default | Accepted values and effect |
+| --- | --- | --- |
+| `config.contextLength` | All supplied candles | 2 to 512. Retains the most recent candles before normalization. |
+| `config.extra.temperature` | 1 | Finite number at least 0.0001. Lower values favor more likely tokens. |
+| `config.extra.topK` | 0 | Nonnegative integer. Keeps only the most likely tokens. Zero disables the top-k filter and one selects the highest-probability token. |
+| `config.extra.topP` | 0.9 | Greater than 0 and at most 1. Keeps tokens up to the cumulative probability cutoff. One disables the top-p filter. |
+| `config.extra.clip` | 5 | Positive number representable as a 32-bit float. Clamps normalized inputs to this magnitude in either direction. |
+| `config.extra.maxContext` | 512 | 2 to 512 tokens in Kronos's rolling generation window. It must cover the requested forecast horizon. |
+| `config.extra.verbose` | false | Writes per-step inference progress to the server logs. |
+
+For a greedy comparison use `numSamples: 1` and `config.extra: {"topK": 1, "topP": 1}`.
+For stochastic forecasts with `numSamples > 1`, Kronos returns the mean path.
+
+## Batch forecasts
+
+Send `POST /v1/timeseries/ohlcv/forecast/batch` or call
+`forecast_ohlcv_batch_kronos_base` over MCP. Put 1 to 8 objects in `series`.
+Each object contains its own `context` and `futureTimestamps`. The top-level
+`model`, `numSamples`, `config`, and `unload` apply to the entire batch.
+
+Series must have the same forecast horizon and the same number of history
+candles after applying `config.contextLength`. Their timestamps and
+optional volume fields can differ. The number of series multiplied by
+`numSamples` must be at most 16. The response contains `model`, `horizon`,
+and `forecasts`, with one candle array per input series in the original order.
+
+## Model lifecycle
 
 Use `GET /v1/timeseries/ohlcv/models` to see runtime state.
 `PREDICTALOT_PREFETCH=kronos-base` downloads both pinned snapshots, and

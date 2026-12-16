@@ -30,7 +30,7 @@ from . import config, dispatch, types
 from .auth import _token_matches
 from .errors import ModelBusyError, ModelUnloadError
 from .model_lifecycle import model_lifecycle
-from .ohlcv import OHLCVRequest
+from .ohlcv import OHLCVBatchRequest, OHLCVRequest
 
 log = logging.getLogger("predictalot.mcp")
 
@@ -98,6 +98,13 @@ def _register_ohlcv(mcp: Any) -> None:
     )
     async def forecast_ohlcv(request: OHLCVRequest) -> str:
         return await _call_json(dispatch.dispatch_ohlcv(request), "ohlcv/kronos-base")
+
+    @mcp.tool(
+        name="forecast_ohlcv_batch_kronos_base",
+        description="Forecast multiple OHLCV series with a shared horizon and model settings.",
+    )
+    async def forecast_ohlcv_batch(request: OHLCVBatchRequest) -> str:
+        return await _call_json(dispatch.dispatch_ohlcv_batch(request), "ohlcv/batch/kronos-base")
 
     _make_list_models_tool(mcp, types.TYPE_OHLCV)
 

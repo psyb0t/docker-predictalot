@@ -25,13 +25,13 @@ Model slug dashes/dots become underscores in the tool name (`sundial-base-128m` 
 | covariates-future | `forecast_covariates_future_chronos_2` | `forecast_covariates_future_ensemble` | `list_covariates_future_models` |
 | covariates (past + future) | `forecast_covariates_both_chronos_2` | `forecast_covariates_both_ensemble` | `list_covariates_both_models` |
 | samples | `forecast_samples_toto_1`, `forecast_samples_sundial_base_128m` | `forecast_samples_ensemble` | `list_samples_models` |
-| OHLCV | `forecast_ohlcv_kronos_base` | None | `list_ohlcv_models` |
+| OHLCV | `forecast_ohlcv_kronos_base`, `forecast_ohlcv_batch_kronos_base` | None | `list_ohlcv_models` |
 
 ## Args per tool
 
 Args mirror the HTTP body, flattened to keyword arguments:
 
-- **OHLCV** takes a single `request` argument containing the [HTTP forecast body](ohlcv.md).
+- **OHLCV** tools take a single `request` argument containing the [single-series or batch forecast body](ohlcv.md).
 
 - **quantile types** (univariate / multivariate / all covariates variants):
   ```

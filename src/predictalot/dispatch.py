@@ -20,7 +20,7 @@ from typing import Any
 
 from . import config, models, types
 from .model_lifecycle import model_lifecycle
-from .ohlcv import OHLCVRequest
+from .ohlcv import OHLCVBatchRequest, OHLCVRequest
 
 log = logging.getLogger("predictalot.dispatch")
 
@@ -176,6 +176,13 @@ async def dispatch_ohlcv(request: OHLCVRequest) -> dict[str, Any]:
     backend = models.get(request.model)
     return await _run_model_forecast(
         request.model, lambda: backend.predict_ohlcv(request), request.unload
+    )
+
+
+async def dispatch_ohlcv_batch(request: OHLCVBatchRequest) -> dict[str, Any]:
+    backend = models.get(request.model)
+    return await _run_model_forecast(
+        request.model, lambda: backend.predict_ohlcv_batch(request), request.unload
     )
 
 

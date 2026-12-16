@@ -27,6 +27,7 @@ OPERATION_DESCRIPTIONS = {
     "list_backends": "List the available training backends and supported prediction modes.",
     "train": "Train a supervised model on the supplied history and save it by model ID.",
     "delete_model": "Delete the saved tabular model with the specified model ID.",
+    "forecast_batch": "Forecast a batch of candlestick series with shared model settings.",
     "unload_models": "Release idle foundation-model weights and runtime caches.",
     "train_calibrated": "Fit a direction model and calibrate probabilities on a held-out tail.",
     "forecast_calibrated": "Return calibrated direction probabilities from a saved tabular model.",
@@ -48,7 +49,28 @@ REQUEST_EXAMPLES = {
             {"time": "2000-01-03T08:05:00Z", "open": 104, "high": 106, "low": 101, "close": 103},
         ],
         "futureTimestamps": ["2000-01-03T08:10:00Z"],
+        "config": {"contextLength": 128, "extra": {"topK": 1, "topP": 1}},
     },
+}
+
+
+_single_example = REQUEST_EXAMPLES["forecast_ohlcv"]
+REQUEST_EXAMPLES["forecast_batch_ohlcv"] = {
+    "model": _single_example["model"],
+    "config": _single_example["config"],
+    "series": [
+        {
+            "context": _single_example["context"],
+            "futureTimestamps": _single_example["futureTimestamps"],
+        },
+        {
+            "context": [
+                {"time": "2000-01-03T08:00:00Z", "open": 20, "high": 22, "low": 19, "close": 21},
+                {"time": "2000-01-03T08:05:00Z", "open": 21, "high": 24, "low": 20, "close": 23},
+            ],
+            "futureTimestamps": _single_example["futureTimestamps"],
+        },
+    ],
 }
 
 

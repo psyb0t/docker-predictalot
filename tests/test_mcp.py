@@ -69,7 +69,11 @@ def test_mcp_unload_models_uses_the_shared_lifecycle(mcp_client: TestClient) -> 
     assert tools.status_code == 200, tools.text
     tool_names = {tool["name"] for tool in _sse_response(tools)["result"]["tools"]}
     assert _UNLOAD_TOOL_NAME in tool_names
-    assert {"forecast_ohlcv_kronos_base", "list_ohlcv_models"} <= tool_names
+    assert {
+        "forecast_ohlcv_kronos_base",
+        "forecast_ohlcv_batch_kronos_base",
+        "list_ohlcv_models",
+    } <= tool_names
 
     unload = mcp_client.post(
         _MCP_PATH,

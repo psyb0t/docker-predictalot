@@ -10,6 +10,7 @@ from predictalot.models import kronos
 
 _HEADERS = {"Authorization": "Bearer testtoken"}
 _FORECAST = "/v1/timeseries/ohlcv/forecast"
+_FORECAST_BATCH = "/v1/timeseries/ohlcv/forecast/batch"
 _MODELS = "/v1/timeseries/ohlcv/models"
 
 
@@ -36,6 +37,10 @@ def test_forecast_runs_kronos_and_unloads(
 ) -> None:
     request = _request()
     request["unload"] = True
+    request["config"] = {
+        "contextLength": 2,
+        "extra": {"temperature": 0.6, "topK": 1, "topP": 0.8, "clip": 4, "maxContext": 10},
+    }
     payload = {
         "model": "kronos-base",
         "horizon": 1,
@@ -50,6 +55,16 @@ def test_forecast_runs_kronos_and_unloads(
     assert response.status_code == 200, response.text
     assert response.json() == payload
     predict.assert_awaited_once()
+    config_sent = predict.await_args.args[0].config
+    assert config_sent.context_length == 2
+    assert config_sent.extra.model_dump() == {
+        "temperature": 0.6,
+        "top_k": 1,
+        "top_p": 0.8,
+        "clip": 4,
+        "max_context": 10,
+        "verbose": False,
+    }
     unload.assert_awaited_once()
 
 
@@ -60,6 +75,15 @@ def test_forecast_runs_kronos_and_unloads(
         {"futureTimestamps": ["2025-01-03T21:00:00Z"]},
         {"futureTimestamps": ["2025-01-06T08:00:00"]},
         {"numSamples": 17},
+        {"config": {"contextLength": 1}},
+        {"config": {"extra": {"typo": 1}}},
+        {"config": {"extra": {"temperature": 0}}},
+        {"config": {"extra": {"topK": -1}}},
+        {"config": {"extra": {"topP": 1.01}}},
+        {"config": {"extra": {"clip": 0}}},
+        {"config": {"extra": {"clip": 1e100}}},
+        {"config": {"extra": {"maxContext": 513}}},
+        {"config": {"extra": {"maxContext": 0}}},
     ],
 )
 def test_bad_request_does_not_invoke_model(
@@ -69,6 +93,48 @@ def test_bad_request_does_not_invoke_model(
     monkeypatch.setattr(kronos, "predict_ohlcv", predict)
     response = client.post(_FORECAST, headers=_HEADERS, json=_request() | invalid)
     assert response.status_code == 422
+    predict.assert_not_awaited()
+
+
+def test_batch_order_and_unload(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    first = _request()
+    second = first | {"futureTimestamps": ["2025-01-06T09:00:00Z"]}
+    result = {
+        "model": "kronos-base",
+        "horizon": 1,
+        "forecasts": [
+            [{**series["context"][0], "time": series["futureTimestamps"][0]}]
+            for series in (first, second)
+        ],
+    }
+    predict = AsyncMock(return_value=result)
+    unload = AsyncMock()
+    monkeypatch.setattr(kronos, "predict_ohlcv_batch", predict)
+    monkeypatch.setattr(kronos, "unload", unload)
+    monkeypatch.setattr(kronos, "loaded", lambda: True)
+    request = {"series": [first, second], "unload": True}
+    assert client.post(_FORECAST_BATCH, json=request).status_code == 401
+    response = client.post(_FORECAST_BATCH, headers=_HEADERS, json=request)
+    assert response.status_code == 200
+    assert response.json() == result
+    predict.assert_awaited_once()
+    unload.assert_awaited_once()
+
+
+def test_batch_rejects_mismatched_shapes_and_excess_samples(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first = _request()
+    longer = first | {"futureTimestamps": ["2025-01-06T08:00:00Z", "2025-01-06T08:05:00Z"]}
+    predict = AsyncMock()
+    monkeypatch.setattr(kronos, "predict_ohlcv_batch", predict)
+    for payload in (
+        {"series": [first, longer]},
+        {"series": [first, first], "numSamples": 9},
+        {"series": []},
+        {"series": [first] * 9},
+    ):
+        assert client.post(_FORECAST_BATCH, headers=_HEADERS, json=payload).status_code == 422
     predict.assert_not_awaited()
 
 

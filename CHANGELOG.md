@@ -5,8 +5,9 @@ Pre-1.0 minor bumps could include breaking REST changes (called out
 explicitly). From v1.0.0 onward the public API surface is stable and any
 breaking change requires a major bump.
 
-## Unreleased
+## v1.4.0, 2026-12-16
 
+- Expose Kronos lookback and inference settings in REST and MCP and add batch OHLCV forecasts. Existing requests keep their defaults.
 - Add a documentation site with a generated REST reference and a Python client built from the OpenAPI contract.
 
 ## v1.3.1, 2026-12-16
