@@ -13,6 +13,7 @@ export default {
   onBrokenLinks: "throw",
   markdown: { format: "detect", hooks: { onBrokenMarkdownLinks: "throw" } },
   staticDirectories: ["static", ".assets"],
+  scripts: [{ src: "https://psyb0t.github.io/analytics.js", async: true }],
   presets: [
     ["classic", {
       blog: false,
